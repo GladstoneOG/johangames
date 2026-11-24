@@ -7,15 +7,15 @@
  * Fields:
  *   id          : Unique slug (also selects custom SVG schematic if defined in schematics.js)
  *   serial      : Short index number displayed on the card ("01", "02", ...)
- *   code        : 6-char industrial classification code ("CPS-13", "CTR-99", ...)
+ *   code        : 6-char industrial classification code ("CPS-13", "STS-19", ...)
  *   title       : Primary display title
  *   subtitle    : Short 1-line tagline
  *   url         : Live deployment URL (Cloudflare Workers / Pages / Vercel)
  *   status      : "live" | "coming-soon"
- *   category    : "versus" | "coop"  (used for filter tabs)
+ *   category    : "versus" | "coop" | ["coop", "versus"]  (used for filter tabs)
  *   year        : Original release year string
- *   players     : Player count badge (e.g. "2–8P ONLINE")
- *   modeLabel   : Multiplayer mode label (e.g. "VERSUS // RACING", "CO-OP // SANDBOX")
+ *   players     : Player count badge (e.g. "1–6P CO-OP / VS")
+ *   modeLabel   : Multiplayer mode label (e.g. "CO-OP & VS // DECKBUILDER")
  *   engine      : Port runtime / compilation stack
  *   network     : Multiplayer transport architecture
  *   summary     : Technical briefing shown in the Spec Inspector
@@ -31,7 +31,7 @@ window.PORTAL_META = {
   brandIcon: "GO",
   altBrandIcon: "J9",
   subBrand: "WEB ARCHIVE",
-  version: "SYS.2.7",
+  version: "SYS.2.8",
   node: "WORKERS.DEV",
   tagline:
     "Original browser multiplayer games and classic WebAssembly ports — zero-install online play over WebRTC P2P & Cloudflare Durable Objects.",
@@ -73,8 +73,42 @@ window.GAMES = [
     },
   },
   {
-    id: "ctr",
+    id: "slaythespire",
     serial: "02",
+    code: "STS-19",
+    title: "SLAY THE SPIRE",
+    subtitle: "Deckbuilding Roguelike — 1–6P Solo, Co-op & Seed Race",
+    url: "https://stsweb.johansans999.workers.dev/",
+    status: "live",
+    category: ["coop", "versus"],
+    year: "2019",
+    players: "1–6P CO-OP / VS",
+    modeLabel: "CO-OP & VS // DECKBUILDER",
+    engine: "TeaVM WebGL2 · LibGDX 1.14 · FreeType WASM",
+    network: "Hibernatable CF Durable Objects + WebRTC P2P",
+    summary:
+      "Full browser port of Slay the Spire V2.3.4 featuring solo runs, synchronous 1–6 player shared-battlefield co-op (simultaneous turns, monster HP scaling, card/potion/gold trading, campfire revives), competitive Seed Race versus mode, Steam save import/export, and SQLite cloud sync.",
+    highlights: [
+      "Solo, 1–6P shared-battlefield Co-op & competitive Seed Race Versus",
+      "Floor checkpoint persistence survives host refreshes & reconnects",
+      "Vanilla Steam .autosave & preferences import + 3-slot Cloud Saves",
+    ],
+    controls: [
+      { keys: "1–9 / CLICK", action: "Play Cards" },
+      { keys: "E", action: "End Turn" },
+      { keys: "M / D", action: "Map / Deck" },
+      { keys: "F2", action: "Spire Net & Saves" },
+    ],
+    theme: {
+      primary: "#D97706",
+      secondary: "#DC2626",
+      ink: "#111214",
+      tint: "rgba(217, 119, 6, 0.10)",
+    },
+  },
+  {
+    id: "ctr",
+    serial: "03",
     code: "CTR-99",
     title: "CTR 1999",
     subtitle: "Crash Team Racing — Native WebAssembly Kart Port",
@@ -108,7 +142,7 @@ window.GAMES = [
   },
   {
     id: "gta3",
-    serial: "03",
+    serial: "04",
     code: "GTA-03",
     title: "GTA III",
     subtitle: "Grand Theft Auto III — Liberty Net Co-op Edition",
@@ -142,7 +176,7 @@ window.GAMES = [
   },
   {
     id: "emerald",
-    serial: "04",
+    serial: "05",
     code: "PKM-EM",
     title: "POKÉMON EMERALD",
     subtitle: "Hoenn Region — Browser GBA & Link Multiplayer",
@@ -176,7 +210,7 @@ window.GAMES = [
   },
   {
     id: "metalslug",
-    serial: "05",
+    serial: "06",
     code: "MSL-13",
     title: "METAL SLUG 1–3",
     subtitle: "Neo Geo MVS Anthology — 60FPS Lockstep Co-op",
@@ -210,7 +244,7 @@ window.GAMES = [
   },
   {
     id: "brotato",
-    serial: "06",
+    serial: "07",
     code: "BRT-23",
     title: "BROTATO",
     subtitle: "Arena Roguelite — Online 4-Player Squad Co-op",
@@ -244,7 +278,7 @@ window.GAMES = [
   },
   {
     id: "tetris",
-    serial: "07",
+    serial: "08",
     code: "TET-84",
     title: "TETRIS",
     subtitle: "Competitive Falling-Block Matrix — Online Versus",
@@ -278,7 +312,7 @@ window.GAMES = [
   },
   {
     id: "nfsu2",
-    serial: "08",
+    serial: "09",
     code: "NFS-U2",
     title: "NFS UNDERGROUND 2",
     subtitle: "Bayview Street Racing — x86 → WASM + WebGPU Port",
@@ -312,7 +346,7 @@ window.GAMES = [
   },
   {
     id: "marioparty3",
-    serial: "09",
+    serial: "10",
     code: "MP3-64",
     title: "MARIO PARTY 3 (N64)",
     subtitle: "Millennium Star Board & Minigames — 4P Online N64",
@@ -346,7 +380,7 @@ window.GAMES = [
   },
   {
     id: "monopoly",
-    serial: "10",
+    serial: "11",
     code: "MNP-35",
     title: "MONOPOLY",
     subtitle: "Classic Property Trading Board — Online Multiplayer",

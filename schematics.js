@@ -583,6 +583,51 @@ window.GAME_SCHEMATICS = {
     </svg>
   `,
 
+  slaythespire: (game, s) => `
+    <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="bg-sts-${s}" x1="0" y1="0" x2="360" y2="150" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FEF3C7"/>
+          <stop offset="55%" stop-color="#FFEDD5"/>
+          <stop offset="100%" stop-color="#FEE2E2"/>
+        </linearGradient>
+        <pattern id="grid-sts-${s}" width="18" height="18" patternUnits="userSpaceOnUse">
+          <path d="M 18 0 L 0 0 0 18" stroke="#B45309" stroke-opacity="0.11" stroke-width="0.7"/>
+        </pattern>
+      </defs>
+      <rect width="360" height="150" fill="url(#bg-sts-${s})"/>
+      <rect width="360" height="150" fill="url(#grid-sts-${s})"/>
+      <!-- Spire Tower Silhouette (clear of top/bottom callouts) -->
+      <g transform="translate(26, 26)" stroke="#111214" stroke-width="1.5">
+        <polygon points="34,0 49,36 57,96 11,96 19,36" fill="#1F2937"/>
+        <polygon points="34,0 44,36 24,36" fill="#D97706"/>
+        <line x1="20" y1="54" x2="48" y2="54" stroke="#F59E0B" stroke-width="1.3"/>
+        <line x1="16" y1="74" x2="52" y2="74" stroke="#F59E0B" stroke-width="1.3"/>
+        <circle cx="34" cy="24" r="4" fill="#FEF08A" stroke="none"/>
+      </g>
+      <!-- Fanned Combat Cards (Ironclad / Silent / Defect) -->
+      <g transform="translate(122, 34)" stroke="#111214" stroke-width="1.5">
+        <rect x="0" y="14" width="44" height="64" rx="3" transform="rotate(-12 22 46)" fill="#FFFFFF"/>
+        <rect x="4" y="18" width="36" height="22" rx="1.5" transform="rotate(-12 22 46)" fill="#DC2626"/>
+        <rect x="34" y="4" width="44" height="64" rx="3" fill="#FFFFFF"/>
+        <rect x="38" y="8" width="36" height="22" rx="1.5" fill="#059669"/>
+        <circle cx="42" cy="12" r="5" fill="#F59E0B"/>
+        <rect x="68" y="14" width="44" height="64" rx="3" transform="rotate(12 90 46)" fill="#FFFFFF"/>
+        <rect x="72" y="18" width="36" height="22" rx="1.5" transform="rotate(12 90 46)" fill="#0284C7"/>
+      </g>
+      <!-- Co-op / Versus Party Nodes -->
+      <g transform="translate(258, 36)" stroke="#111214" stroke-width="1.4">
+        <line x1="22" y1="16" x2="58" y2="38" stroke="#92400E" stroke-dasharray="3 2"/>
+        <line x1="22" y1="62" x2="58" y2="38" stroke="#92400E" stroke-dasharray="3 2"/>
+        <circle cx="22" cy="16" r="10" fill="#DC2626"/>
+        <circle cx="22" cy="62" r="10" fill="#10B981"/>
+        <circle cx="58" cy="38" r="12" fill="#D97706"/>
+      </g>
+      <text x="18" y="18" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#B45309">ACT I–IV // SEEDED SPIRE</text>
+      <text x="206" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#DC2626">1–6P // CO-OP &amp; SEED RACE</text>
+    </svg>
+  `,
+
   fallback: (game, s) => `
     <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
       <defs>

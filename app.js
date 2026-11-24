@@ -67,12 +67,18 @@
     return window.matchMedia("(max-width: 1120px)").matches;
   }
 
+  function hasCategory(game, cat) {
+    if (!game) return false;
+    if (Array.isArray(game.category)) return game.category.includes(cat);
+    return game.category === cat;
+  }
+
   function getFilteredGames() {
     switch (activeFilter) {
       case "coop":
-        return games.filter((g) => g.status === "live" && g.category === "coop");
+        return games.filter((g) => g.status === "live" && hasCategory(g, "coop"));
       case "versus":
-        return games.filter((g) => g.status === "live" && g.category === "versus");
+        return games.filter((g) => g.status === "live" && hasCategory(g, "versus"));
       case "coming-soon":
         return games.filter((g) => g.status === "coming-soon");
       default:
@@ -229,8 +235,8 @@
   function renderFilters() {
     const counts = {
       all: games.length,
-      coop: games.filter((g) => g.status === "live" && g.category === "coop").length,
-      versus: games.filter((g) => g.status === "live" && g.category === "versus").length,
+      coop: games.filter((g) => g.status === "live" && hasCategory(g, "coop")).length,
+      versus: games.filter((g) => g.status === "live" && hasCategory(g, "versus")).length,
       "coming-soon": games.filter((g) => g.status === "coming-soon").length,
     };
 

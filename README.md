@@ -5,15 +5,16 @@ A zero-build, Swiss Print × Futuristic-Industrial (Arknights: Endfield–inspir
 ## Live Games
 
 1. **Capsa** — https://capsaweb.johansans999.workers.dev/
-2. **CTR 1999** — https://ctrweb.johansans999.workers.dev/
-3. **GTA III** — https://gta3web.johansans999.workers.dev/
-4. **Pokémon Emerald** — https://emeraldweb.johansans999.workers.dev/
-5. **Metal Slug 1–3** — https://metalslugweb.johansans999.workers.dev/
-6. **Brotato** — https://brotatoweb.johansans999.workers.dev/
-7. **Tetris** — https://tetrisweb.johansans999.workers.dev/
-8. **NFS Underground 2** — https://nfsu2web.johansans999.workers.dev/
-9. **Mario Party 3 (N64)** — https://marioparty3web.johansans999.workers.dev/
-10. **Monopoly** — https://monopolyweb.johansans999.workers.dev/
+2. **Slay the Spire** — https://stsweb.johansans999.workers.dev/
+3. **CTR 1999** — https://ctrweb.johansans999.workers.dev/
+4. **GTA III** — https://gta3web.johansans999.workers.dev/
+5. **Pokémon Emerald** — https://emeraldweb.johansans999.workers.dev/
+6. **Metal Slug 1–3** — https://metalslugweb.johansans999.workers.dev/
+7. **Brotato** — https://brotatoweb.johansans999.workers.dev/
+8. **Tetris** — https://tetrisweb.johansans999.workers.dev/
+9. **NFS Underground 2** — https://nfsu2web.johansans999.workers.dev/
+10. **Mario Party 3 (N64)** — https://marioparty3web.johansans999.workers.dev/
+11. **Monopoly** — https://monopolyweb.johansans999.workers.dev/
 
 ## Files
 
