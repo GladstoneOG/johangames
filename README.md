@@ -15,6 +15,7 @@ A zero-build, Swiss Print × Futuristic-Industrial (Arknights: Endfield–inspir
 9. **NFS Underground 2** — https://nfsu2web.johansans999.workers.dev/
 10. **Mario Party 3 (N64)** — https://marioparty3web.johansans999.workers.dev/
 11. **Monopoly** — https://monopolyweb.johansans999.workers.dev/
+12. **GTA: Vice City** — https://gtavcweb.johansans999.workers.dev/
 
 ## Files
 

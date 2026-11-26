@@ -412,4 +412,38 @@ window.GAMES = [
       tint: "rgba(13, 148, 136, 0.10)",
     },
   },
+  {
+    id: "gtavc",
+    serial: "12",
+    code: "GTA-VC",
+    title: "GTA: VICE CITY",
+    subtitle: "Grand Theft Auto: Vice City — Vice Net Co-op Edition",
+    url: "https://gtavcweb.johansans999.workers.dev/",
+    status: "live",
+    category: "coop",
+    year: "2002",
+    players: "1–4P CO-OP",
+    modeLabel: "CO-OP // OPEN WORLD",
+    engine: "Emscripten WASM · WebGL2 (reVC + librw)",
+    network: "WebRTC P2P + Hibernating CF Durable Objects",
+    summary:
+      "Browser-native 1986 Vice City running full Story Co-op and Free Roam Sandbox. Synchronizes all 120+ peds, 107 vehicles (motorcycles, helicopters, boats, sports exotics), traffic, combat, Pay 'n' Spray, and passenger drive-bys.",
+    highlights: [
+      "Full Vice City map, motorcycles, helicopters & boat sync",
+      "1–4P WebRTC P2P co-op with ?room= invite links & Vice Cellular feed",
+      "Cloud Safehouse SQLite saves + GTAVCsf1.b local save import/export",
+    ],
+    controls: [
+      { keys: "WASD", action: "Move / Drive" },
+      { keys: "F / G", action: "Driver / Passenger" },
+      { keys: "MOUSE", action: "Aim & Fire" },
+      { keys: "TAB / M", action: "Vice Net Menu" },
+    ],
+    theme: {
+      primary: "#EC4899",
+      secondary: "#06B6D4",
+      ink: "#FFFFFF",
+      tint: "rgba(236, 72, 153, 0.11)",
+    },
+  },
 ];

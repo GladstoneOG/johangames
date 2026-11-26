@@ -170,6 +170,67 @@ window.GAME_SCHEMATICS = {
     </svg>
   `,
 
+  gtavc: (game, s) => `
+    <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="bg-vc-${s}" x1="0" y1="0" x2="360" y2="150" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FCE7F3"/>
+          <stop offset="55%" stop-color="#F5F3FF"/>
+          <stop offset="100%" stop-color="#CFFAFE"/>
+        </linearGradient>
+        <pattern id="grid-vc-${s}" width="16" height="16" patternUnits="userSpaceOnUse">
+          <path d="M 16 0 L 0 0 0 16" stroke="#EC4899" stroke-opacity="0.14" stroke-width="0.7"/>
+          <path d="M 0 8 H 16" stroke="#06B6D4" stroke-opacity="0.10" stroke-width="0.5"/>
+        </pattern>
+      </defs>
+      <rect width="360" height="150" fill="url(#bg-vc-${s})"/>
+      <rect width="360" height="150" fill="url(#grid-vc-${s})"/>
+      <!-- Ocean Drive Coastline & Art Deco Strip -->
+      <path d="M 16 114 Q 112 96, 198 112 T 344 102" stroke="#06B6D4" stroke-width="2" fill="none"/>
+      <path d="M 16 122 Q 116 105, 202 120 T 344 111" stroke="#EC4899" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+      <g stroke="#111214" stroke-width="1.4">
+        <rect x="26" y="64" width="20" height="44" fill="#F9A8D4"/>
+        <rect x="52" y="48" width="24" height="58" fill="#FFFFFF"/>
+        <line x1="64" y1="36" x2="64" y2="48" stroke="#EC4899" stroke-width="2"/>
+        <rect x="82" y="72" width="18" height="34" fill="#67E8F9"/>
+        <!-- Palm Silhouette -->
+        <path d="M 118 104 Q 124 72 132 54" stroke="#0F766E" stroke-width="2" fill="none"/>
+        <path d="M 132 54 Q 116 48 110 58" stroke="#0F766E" stroke-width="1.6" fill="none"/>
+        <path d="M 132 54 Q 146 46 152 56" stroke="#0F766E" stroke-width="1.6" fill="none"/>
+        <path d="M 132 54 Q 124 40 132 38" stroke="#0F766E" stroke-width="1.6" fill="none"/>
+        <path d="M 132 54 Q 142 58 148 68" stroke="#0F766E" stroke-width="1.6" fill="none"/>
+      </g>
+      <!-- Top-Down Cheetah Sports Coupe Schematic -->
+      <g transform="translate(198, 66) rotate(-14)" stroke="#111214" stroke-width="1.6">
+        <rect x="-32" y="-15" width="64" height="30" rx="6" fill="#EC4899"/>
+        <rect x="-14" y="-11" width="26" height="22" rx="3" fill="#0F172A"/>
+        <line x1="-26" y1="-5" x2="26" y2="-5" stroke="#06B6D4" stroke-width="1.8"/>
+        <line x1="-26" y1="5" x2="26" y2="5" stroke="#06B6D4" stroke-width="1.8"/>
+        <rect x="-24" y="-18" width="11" height="4" fill="#111214"/>
+        <rect x="13" y="-18" width="11" height="4" fill="#111214"/>
+        <rect x="-24" y="14" width="11" height="4" fill="#111214"/>
+        <rect x="13" y="14" width="11" height="4" fill="#111214"/>
+      </g>
+      <!-- Helicopter Rotor & Maverick CAD Schematic -->
+      <g transform="translate(296, 58)">
+        <circle cx="0" cy="0" r="30" stroke="#06B6D4" stroke-width="1.3" stroke-dasharray="3 3"/>
+        <ellipse cx="0" cy="0" rx="8" ry="15" fill="#FFFFFF" stroke="#111214" stroke-width="1.6"/>
+        <rect x="-2.5" y="14" width="5" height="16" fill="#06B6D4" stroke="#111214" stroke-width="1.3"/>
+        <line x1="-28" y1="-22" x2="28" y2="22" stroke="#111214" stroke-width="2"/>
+        <line x1="28" y1="-22" x2="-28" y2="22" stroke="#EC4899" stroke-width="2"/>
+        <circle cx="0" cy="0" r="3.5" fill="#EC4899" stroke="#111214" stroke-width="1.2"/>
+      </g>
+      <!-- 1986 // VICE NET 4P Badge -->
+      <g transform="translate(18, 12)">
+        <rect x="0" y="0" width="114" height="16" fill="#111214"/>
+        <rect x="0" y="0" width="4" height="16" fill="#EC4899"/>
+        <text x="9" y="11" font-family="JetBrains Mono, monospace" font-size="7.8" font-weight="800" fill="#06B6D4">1986 // VICE NET 4P</text>
+      </g>
+      <text x="18" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#BE185D">OCEAN DRIVE // 107 VEH SYNC</text>
+      <text x="234" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#0E7490">REVC + LIBRW [WASM]</text>
+    </svg>
+  `,
+
   emerald: (game, s) => `
     <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
       <defs>
