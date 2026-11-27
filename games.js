@@ -446,4 +446,38 @@ window.GAMES = [
       tint: "rgba(236, 72, 153, 0.11)",
     },
   },
+  {
+    id: "snakes",
+    serial: "13",
+    code: "SNL-00",
+    title: "SNAKES & LADDERS",
+    subtitle: "Enchanted Tabletop Board — 2–6P Online, Bots & Couch",
+    url: "https://snakesweb.johansans999.workers.dev/",
+    status: "live",
+    category: "versus",
+    year: "CLASSIC",
+    players: "2–6P ONLINE",
+    modeLabel: "VERSUS // BOARD GAME",
+    engine: "React 19 · Three.js + Cannon-es 3D Dice · SVG Serpentine Engine",
+    network: "Cloudflare Workers + Hibernating SQLite Durable Objects",
+    summary:
+      "Polished multiplayer Snakes & Ladders tabletop featuring Three.js + Cannon-es 3D rigid-body dice throws, living animated snakes & ladders, Exact-100 bounce-backs, rival tile bumps, and instant 2–6 player rooms.",
+    highlights: [
+      "Three.js + Cannon-es 3D physics dice with hold-to-shake velvet tray",
+      "Classic, Serpent's Den & seeded Shuffled 10x10 board presets",
+      "Online rooms (?room=CODE), Solo vs Bots & 1-screen Pass & Play",
+    ],
+    controls: [
+      { keys: "HOLD SPACE", action: "Shake & Roll Die" },
+      { keys: "CLICK", action: "Quick Roll" },
+      { keys: "EMOTES", action: "Tabletop Reactions" },
+      { keys: "AUTO", action: "Bot Seat Toggle" },
+    ],
+    theme: {
+      primary: "#D97706",
+      secondary: "#059669",
+      ink: "#111214",
+      tint: "rgba(217, 119, 6, 0.10)",
+    },
+  },
 ];

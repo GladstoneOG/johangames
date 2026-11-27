@@ -689,6 +689,157 @@ window.GAME_SCHEMATICS = {
     </svg>
   `,
 
+  snakes: (game, s) => `
+    <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="bg-snl-${s}" x1="0" y1="0" x2="360" y2="150" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FEF3C7"/>
+          <stop offset="55%" stop-color="#ECFDF5"/>
+          <stop offset="100%" stop-color="#FFEDD5"/>
+        </linearGradient>
+        <pattern id="grid-snl-${s}" width="16" height="16" patternUnits="userSpaceOnUse">
+          <path d="M 16 0 L 0 0 0 16" stroke="#92400E" stroke-opacity="0.10" stroke-width="0.7"/>
+        </pattern>
+      </defs>
+      <rect width="360" height="150" fill="url(#bg-snl-${s})"/>
+      <rect width="360" height="150" fill="url(#grid-snl-${s})"/>
+      <!-- Serpentine 10x10 Board Cutaway (01 START -> 100 CROWN) -->
+      <g transform="translate(22, 26)">
+        <!-- Outer Board Frame -->
+        <rect x="0" y="0" width="175" height="96" fill="#FFFBEB" stroke="#111214" stroke-width="1.8"/>
+        <!-- Alternating Tile Shaders (5x4 Cutaway, 35x24 each) -->
+        <rect x="0" y="0" width="35" height="24" fill="#FDE68A"/>
+        <rect x="70" y="0" width="35" height="24" fill="#ECFDF5"/>
+        <rect x="140" y="0" width="35" height="24" fill="#FEF3C7"/>
+        <rect x="35" y="24" width="35" height="24" fill="#FEF3C7"/>
+        <rect x="105" y="24" width="35" height="24" fill="#ECFDF5"/>
+        <rect x="0" y="48" width="35" height="24" fill="#ECFDF5"/>
+        <rect x="70" y="48" width="35" height="24" fill="#FEF3C7"/>
+        <rect x="140" y="48" width="35" height="24" fill="#ECFDF5"/>
+        <rect x="0" y="72" width="35" height="24" fill="#D1FAE5"/>
+        <rect x="70" y="72" width="35" height="24" fill="#ECFDF5"/>
+        <rect x="140" y="72" width="35" height="24" fill="#FEF3C7"/>
+        <!-- Crisp Grid Lines -->
+        <g stroke="#111214" stroke-width="1.15">
+          <line x1="35" y1="0" x2="35" y2="96"/>
+          <line x1="70" y1="0" x2="70" y2="96"/>
+          <line x1="105" y1="0" x2="105" y2="96"/>
+          <line x1="140" y1="0" x2="140" y2="96"/>
+          <line x1="0" y1="24" x2="175" y2="24"/>
+          <line x1="0" y1="48" x2="175" y2="48"/>
+          <line x1="0" y1="72" x2="175" y2="72"/>
+        </g>
+        <!-- Tile 100 Crown + Label -->
+        <polygon points="10,13 12,7 16,10 19,5 22,10 26,7 28,13" fill="#F59E0B" stroke="#111214" stroke-width="1.1" stroke-linejoin="round"/>
+        <text x="19" y="21" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="800" fill="#92400E">100</text>
+        <!-- Row 10 (R->L) Numbers -->
+        <text x="41" y="10" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.72">99</text>
+        <text x="76" y="10" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.72">98</text>
+        <text x="111" y="10" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.72">97</text>
+        <text x="146" y="10" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.72">96</text>
+        <!-- Cutaway Mid Rows (Serpentine Indices) -->
+        <text x="5" y="34" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.58">81</text>
+        <text x="41" y="34" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.58">82</text>
+        <text x="111" y="34" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.58">84</text>
+        <text x="146" y="34" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.58">85</text>
+        <text x="5" y="58" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.58">20</text>
+        <text x="41" y="58" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.58">19</text>
+        <text x="111" y="58" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.58">17</text>
+        <text x="146" y="58" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.58">16</text>
+        <!-- Row 01 (L->R) + START Pill -->
+        <text x="5" y="81" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="800" fill="#065F46">01</text>
+        <rect x="4" y="84" width="27" height="8.5" rx="2" fill="#059669" stroke="#111214" stroke-width="0.8"/>
+        <text x="17.5" y="90.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="5.5" font-weight="800" fill="#FFFFFF">START</text>
+        <text x="41" y="81" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.72">02</text>
+        <text x="76" y="81" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.72">03</text>
+        <text x="111" y="81" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.72">04</text>
+        <text x="146" y="81" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.72">05</text>
+        <!-- Serpentine Flow Vectors -->
+        <path d="M 38 91 H 54 M 51 89 L 54 91 L 51 93" stroke="#D97706" stroke-width="1" stroke-linecap="round"/>
+        <path d="M 65 19 H 49 M 52 17 L 49 19 L 52 21" stroke="#059669" stroke-width="1" stroke-linecap="round"/>
+        <!-- Angled Wooden/Brass Ladder Climbing Across Tiles (02 -> 98) -->
+        <g transform="translate(65, 50) rotate(26)">
+          <rect x="-8" y="-40" width="3.6" height="80" rx="1.4" fill="#D97706" stroke="#111214" stroke-width="1.2"/>
+          <rect x="4.4" y="-40" width="3.6" height="80" rx="1.4" fill="#D97706" stroke="#111214" stroke-width="1.2"/>
+          <rect x="-4.4" y="-31" width="8.8" height="2.8" fill="#FBBF24" stroke="#111214" stroke-width="0.95"/>
+          <rect x="-4.4" y="-19" width="8.8" height="2.8" fill="#FBBF24" stroke="#111214" stroke-width="0.95"/>
+          <rect x="-4.4" y="-7" width="8.8" height="2.8" fill="#FBBF24" stroke="#111214" stroke-width="0.95"/>
+          <rect x="-4.4" y="5" width="8.8" height="2.8" fill="#FBBF24" stroke="#111214" stroke-width="0.95"/>
+          <rect x="-4.4" y="17" width="8.8" height="2.8" fill="#FBBF24" stroke="#111214" stroke-width="0.95"/>
+          <rect x="-4.4" y="29" width="8.8" height="2.8" fill="#FBBF24" stroke="#111214" stroke-width="0.95"/>
+        </g>
+        <!-- Vibrant S-Curved Emerald Viper Snake Coiling Downward (96 -> 04) -->
+        <g>
+          <path d="M 151 16 C 122 18, 114 38, 138 49 C 162 60, 158 78, 126 86"
+                stroke="#111214" stroke-width="9.4" stroke-linecap="round"/>
+          <path d="M 151 16 C 122 18, 114 38, 138 49 C 162 60, 158 78, 126 86"
+                stroke="#059669" stroke-width="6.4" stroke-linecap="round"/>
+          <path d="M 149 16 C 122 18, 114 38, 138 49 C 162 60, 158 78, 127 86"
+                stroke="#6EE7B7" stroke-width="2.2" stroke-dasharray="3.5 4.5" stroke-linecap="round"/>
+          <!-- Forked Crimson Tongue -->
+          <path d="M 159 15 L 165 14 M 165 14 L 168 11.5 M 165 14 L 168 16.5" stroke="#DC2626" stroke-width="1.2" stroke-linecap="round"/>
+          <!-- Sculpted Viper Head -->
+          <path d="M 145 12 C 151 8, 160 11, 161 15.5 C 160 20, 151 22, 145 19 Z" fill="#10B981" stroke="#111214" stroke-width="1.4" stroke-linejoin="round"/>
+          <circle cx="154.5" cy="13.5" r="1.7" fill="#FACC15" stroke="#111214" stroke-width="0.7"/>
+          <circle cx="154.5" cy="17.5" r="1.7" fill="#FACC15" stroke="#111214" stroke-width="0.7"/>
+        </g>
+      </g>
+      <!-- Isometric 3D Bevelled Die -->
+      <g transform="translate(254, 64)">
+        <circle cx="0" cy="0" r="32" stroke="#D97706" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.55"/>
+        <!-- Isometric Cube Faces with Rounded Bevel Joins -->
+        <polygon points="0,-26 24,-13 0,0 -24,-13" fill="#FFFBEB" stroke="#111214" stroke-width="1.6" stroke-linejoin="round"/>
+        <polygon points="-24,-13 0,0 0,26 -24,13" fill="#FEF3C7" stroke="#111214" stroke-width="1.6" stroke-linejoin="round"/>
+        <polygon points="24,-13 0,0 0,26 24,13" fill="#FDE68A" stroke="#111214" stroke-width="1.6" stroke-linejoin="round"/>
+        <!-- Top Face Pips (5 — Crimson Center Pip) -->
+        <ellipse cx="0" cy="-13" rx="2.6" ry="1.6" fill="#DC2626"/>
+        <ellipse cx="-10" cy="-13" rx="2.1" ry="1.3" fill="#111214"/>
+        <ellipse cx="10" cy="-13" rx="2.1" ry="1.3" fill="#111214"/>
+        <ellipse cx="0" cy="-19" rx="2.1" ry="1.3" fill="#111214"/>
+        <ellipse cx="0" cy="-7" rx="2.1" ry="1.3" fill="#111214"/>
+        <!-- Left Face Pips (3 Diagonal) -->
+        <circle cx="-17" cy="-3" r="2.1" fill="#111214"/>
+        <circle cx="-12" cy="6.5" r="2.1" fill="#111214"/>
+        <circle cx="-7" cy="16" r="2.1" fill="#111214"/>
+        <!-- Right Face Pips (6 Twin Columns) -->
+        <circle cx="7" cy="3" r="1.9" fill="#111214"/>
+        <circle cx="7" cy="10.5" r="1.9" fill="#111214"/>
+        <circle cx="7" cy="18" r="1.9" fill="#111214"/>
+        <circle cx="17" cy="-2" r="1.9" fill="#111214"/>
+        <circle cx="17" cy="5.5" r="1.9" fill="#111214"/>
+        <circle cx="17" cy="13" r="1.9" fill="#111214"/>
+        <!-- 1D6 Physics Tag -->
+        <rect x="-18" y="38" width="36" height="14" fill="#D97706" stroke="#111214" stroke-width="1.3"/>
+        <text x="0" y="48" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="800" fill="#FFFFFF">1D6</text>
+      </g>
+      <!-- Sculpted Ruby & Sapphire Tabletop Pawns -->
+      <g transform="translate(310, 62)" stroke="#111214" stroke-width="1.5" stroke-linejoin="round">
+        <!-- Datum Pedestal Line -->
+        <line x1="-14" y1="42" x2="38" y2="42" stroke="#111214" stroke-width="1.4"/>
+        <!-- Ruby Pawn (P1) -->
+        <path d="M -9 40 C -8 29, -4 23, -3 17 L 3 17 C 4 23, 8 29, 9 40 Z" fill="#DC2626"/>
+        <rect x="-10" y="37.5" width="20" height="4.5" rx="2" fill="#B91C1C"/>
+        <ellipse cx="0" cy="17" rx="5" ry="2.1" fill="#FCA5A5"/>
+        <circle cx="0" cy="9.5" r="6.5" fill="#EF4444"/>
+        <circle cx="-2.2" cy="7.5" r="1.7" fill="#FEE2E2" stroke="none"/>
+        <text x="0" y="53" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" font-weight="800" fill="#B91C1C" stroke="none">P1</text>
+        <!-- Sapphire Pawn (P2) -->
+        <g transform="translate(24, 0)">
+          <path d="M -9 40 C -8 29, -4 23, -3 17 L 3 17 C 4 23, 8 29, 9 40 Z" fill="#2563EB"/>
+          <rect x="-10" y="37.5" width="20" height="4.5" rx="2" fill="#1D4ED8"/>
+          <ellipse cx="0" cy="17" rx="5" ry="2.1" fill="#93C5FD"/>
+          <circle cx="0" cy="9.5" r="6.5" fill="#3B82F6"/>
+          <circle cx="-2.2" cy="7.5" r="1.7" fill="#DBEAFE" stroke="none"/>
+          <text x="0" y="53" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" font-weight="800" fill="#1D4ED8" stroke="none">P2</text>
+        </g>
+      </g>
+      <!-- Technical Corner Crosshair -->
+      <path d="M 338 14 V 24 M 333 19 H 343" stroke="#059669" stroke-width="1.3"/>
+      <text x="18" y="18" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#B45309">BOARD // 10x10 SERPENTINE</text>
+      <text x="210" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#065F46">2–6P // 3D DICE + CF DO</text>
+    </svg>
+  `,
+
   fallback: (game, s) => `
     <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
       <defs>
