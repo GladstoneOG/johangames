@@ -1,9 +1,10 @@
 /**
  * ============================================================================
- * ENDPORT // PORTAL CONTROLLER
+ * GLADSTONEOG // 3D RIBBON ARCHIVE CONTROLLER
  * ============================================================================
- * Drives dynamic rendering, category filtering, hover/click/keyboard spec
- * inspection, copy-link clipboard actions, mobile drawer, and audio feedback.
+ * Renders the Intro Hero + 13 Game Sections onto the 3D tilted ribbon,
+ * binds HUD controls (filter dropdown, left index, SFX toggle, UTC clock,
+ * keyboard ↑↓/Enter navigation, copy-link, preloader, and custom cursor).
  * ============================================================================
  */
 
@@ -13,24 +14,46 @@
   const audio = window.EndportAudio;
 
   // DOM References
-  const cardsGrid = document.getElementById("cardsGrid");
-  const filterGroup = document.getElementById("filterGroup");
-  const inspectorColumn = document.getElementById("inspectorColumn");
-  const inspectorPanel = document.getElementById("inspectorPanel");
-  const drawerBackdrop = document.getElementById("drawerBackdrop");
-  const visibleCountReadout = document.getElementById("visibleCountReadout");
+  const preloader = document.getElementById("preloader");
+  const preloaderCount = document.getElementById("preloaderCount");
+  const preloaderBarFill = document.getElementById("preloaderBarFill");
+
+  const cursorDot = document.getElementById("cursorDot");
+  const railBrand = document.getElementById("railBrand");
+  const brandMark = document.getElementById("brandMark");
+
+  const sceneBackdrop = document.getElementById("sceneBackdrop");
+  const ribbonTrack = document.getElementById("ribbonTrack");
+  const stageTilt = document.getElementById("stageTilt");
+  const scrollSpacer = document.getElementById("scrollSpacer");
+  const leaderPaths = document.getElementById("leaderPaths");
+
+  const hudIndex = document.getElementById("hudIndex");
+  const hudIndexList = document.getElementById("hudIndexList");
+  const hudIndexCounter = document.getElementById("hudIndexCounter");
+  const mobileIndexToggle = document.getElementById("mobileIndexToggle");
+
+  const filterDropdownWrap = document.getElementById("filterDropdownWrap");
+  const filterDropdownBtn = document.getElementById("filterDropdownBtn");
+  const filterDropdownMenu = document.getElementById("filterDropdownMenu");
+  const filterCurrentLabel = document.getElementById("filterCurrentLabel");
+
   const audioToggle = document.getElementById("audioToggle");
   const audioToggleLabel = document.getElementById("audioToggleLabel");
+  const backToTopBtn = document.getElementById("backToTopBtn");
+  const hudBrandLink = document.getElementById("hudBrandLink");
   const railClock = document.getElementById("railClock");
+  const railStatusCount = document.getElementById("railStatusCount");
 
-  // Application State
+  const hudActiveCode = document.getElementById("hudActiveCode");
+  const hudActiveTitle = document.getElementById("hudActiveTitle");
+  const portalToast = document.getElementById("portalToast");
+  const ctxMenu = document.getElementById("ctxMenu");
+  const ctxMenuHead = document.getElementById("ctxMenuHead");
+
   let activeFilter = "all";
-  let selectedId = games.length ? games[0].id : null;
-  let lastHoveredId = null;
-
-  function pad2(n) {
-    return String(n).padStart(2, "0");
-  }
+  let hasMounted = false;
+  let toastTimer = null;
 
   function escapeHtml(str) {
     return String(str ?? "")
@@ -41,649 +64,689 @@
       .replace(/'/g, "&#39;");
   }
 
-  function stripProtocol(url) {
-    return String(url || "").replace(/^https?:\/\//i, "").replace(/\/$/, "");
+  function pad2(n) {
+    return String(n).padStart(2, "0");
   }
 
-  function getThemeStyleAttr(game) {
-    const t = game && game.theme ? game.theme : {};
-    const primary = t.primary || "#FFE600";
-    const secondary = t.secondary || "#111214";
-    const ink = t.ink || "#111214";
-    const tint = t.tint || "rgba(255, 230, 0, 0.08)";
-    return `--game-primary:${primary};--game-secondary:${secondary};--game-ink:${ink};--game-tint:${tint};`;
+  function matchesFilter(game, filter) {
+    if (filter === "all") return true;
+    if (Array.isArray(game.category)) return game.category.includes(filter);
+    return game.category === filter;
   }
 
-  function applyThemeVars(el, game) {
-    if (!el) return;
-    const t = game && game.theme ? game.theme : {};
-    el.style.setProperty("--game-primary", t.primary || "#FFE600");
-    el.style.setProperty("--game-secondary", t.secondary || "#111214");
-    el.style.setProperty("--game-ink", t.ink || "#111214");
-    el.style.setProperty("--game-tint", t.tint || "rgba(255, 230, 0, 0.08)");
+  function showToast(msg) {
+    if (!portalToast) return;
+    portalToast.textContent = msg;
+    portalToast.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      portalToast.classList.remove("is-visible");
+    }, 2200);
   }
 
-  function isMobileViewport() {
-    return window.matchMedia("(max-width: 1120px)").matches;
-  }
-
-  function hasCategory(game, cat) {
-    if (!game) return false;
-    if (Array.isArray(game.category)) return game.category.includes(cat);
-    return game.category === cat;
-  }
-
-  function getFilteredGames() {
-    switch (activeFilter) {
-      case "coop":
-        return games.filter((g) => g.status === "live" && hasCategory(g, "coop"));
-      case "versus":
-        return games.filter((g) => g.status === "live" && hasCategory(g, "versus"));
-      case "coming-soon":
-        return games.filter((g) => g.status === "coming-soon");
-      default:
-        return games;
-    }
-  }
-
-  // Initialize Static Meta & Telemetry Counts
-  function initHeaderMeta() {
-    const liveCount = games.filter((g) => g.status === "live").length;
-    const stagedCount = games.filter((g) => g.status === "coming-soon").length;
-
-    const elBrand = document.getElementById("railBrand");
-    const elBrandMark = document.getElementById("brandMark");
-    const elSub = document.getElementById("railSubBrand");
-    const elNode = document.getElementById("railNode");
-    const elDesc = document.getElementById("mastheadDesc");
-    const elRailStatus = document.getElementById("railStatusCount");
-    const elMetricLive = document.getElementById("metricLive");
-    const elMetricStaged = document.getElementById("metricStaged");
-    const elIndexRange = document.getElementById("mastheadIndexRange");
-
-    if (elIndexRange) {
-      elIndexRange.textContent = `INDEX 01–${pad2(games.length)}`;
+  /* --------------------------------------------------------------------------
+     PRELOADER (0 -> 100%)
+     -------------------------------------------------------------------------- */
+  function runPreloader() {
+    if (!preloader) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      preloader.classList.add("is-done");
+      return;
     }
 
-    if (elBrand && meta.brand) {
-      elBrand.textContent = meta.brand;
-      elBrand.setAttribute("data-text", meta.brand);
-    }
-    if (elBrandMark && meta.brandIcon) {
-      elBrandMark.textContent = meta.brandIcon;
-      elBrandMark.setAttribute("data-text", meta.brandIcon);
-    }
-    if (elSub && meta.subBrand) elSub.textContent = meta.subBrand;
-    if (elNode && meta.node) elNode.textContent = meta.node;
-    if (elDesc && meta.tagline) elDesc.textContent = meta.tagline;
-    if (elRailStatus) {
-      elRailStatus.textContent =
-        stagedCount > 0
-          ? `${pad2(liveCount)} ACTIVE · ${pad2(stagedCount)} STAGED`
-          : `${pad2(liveCount)} ACTIVE · ALL ONLINE`;
-    }
-    if (elMetricLive) elMetricLive.textContent = pad2(liveCount);
-    if (elMetricStaged) elMetricStaged.textContent = pad2(stagedCount);
+    let pct = 0;
+    const start = performance.now();
+    const duration = 520;
 
-    // Update audio toggle initial UI
-    syncAudioButton();
+    function step(now) {
+      const t = Math.min(1, (now - start) / duration);
+      pct = Math.round(t * 100);
+      if (preloaderCount) preloaderCount.textContent = `${String(pct).padStart(3, "0")}%`;
+      if (preloaderBarFill) preloaderBarFill.style.width = `${pct}%`;
+
+      if (t < 1) {
+        requestAnimationFrame(step);
+      } else {
+        setTimeout(() => preloader.classList.add("is-done"), 100);
+      }
+    }
+    requestAnimationFrame(step);
   }
 
-  // Periodic Glitch Transition: GLADSTONEOG <-> JOHANSANS999
-  function startBrandGlitchCycle() {
+  /* --------------------------------------------------------------------------
+     CUSTOM CURSOR DOT (Single lightweight dot)
+     -------------------------------------------------------------------------- */
+  function initCursor() {
+    if (!cursorDot) return;
+    const fine = window.matchMedia("(pointer: fine)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!fine || reduced) return;
+
+    document.body.classList.add("has-custom-cursor");
+
+    window.addEventListener(
+      "mousemove",
+      (e) => {
+        cursorDot.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+        const hit = e.target && e.target.closest("a, button, .glass-panel");
+        document.body.classList.toggle("cursor-hover", Boolean(hit));
+      },
+      { passive: true }
+    );
+  }
+
+  /* --------------------------------------------------------------------------
+     GLITCH BRAND SWAP (GLADSTONEOG <-> JOHANSANS999 / GO <-> J9)
+     -------------------------------------------------------------------------- */
+  function initBrandGlitch() {
+    if (!railBrand || !brandMark) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
     const primaryBrand = meta.brand || "GLADSTONEOG";
     const altBrand = meta.altBrand || "JOHANSANS999";
     const primaryIcon = meta.brandIcon || "GO";
     const altIcon = meta.altBrandIcon || "J9";
-
-    const elBrand = document.getElementById("railBrand");
-    const elBrandMark = document.getElementById("brandMark");
-    const elFooter = document.getElementById("footerBrand");
-    const elFavicon = document.getElementById("dynamicFavicon");
-
-    if (!elBrand || !elBrandMark) return;
-
-    const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#_-";
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let showingAlt = false;
 
-    function updateFavicon(initials) {
-      if (!elFavicon) return;
-      const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><polygon points='0,0 24,0 32,8 32,32 0,32' fill='%23111214'/><text x='4' y='22' font-family='monospace' font-size='15' font-weight='800' letter-spacing='-1' fill='%23FFE600'>${initials}</text></svg>`;
-      elFavicon.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
-    }
+    setInterval(() => {
+      if (document.hidden) return;
+      railBrand.classList.add("is-glitching");
+      brandMark.classList.add("is-glitching");
 
-    function scrambleTo(el, targetText, durationMs = 360) {
-      if (!el) return;
-      if (reducedMotion) {
-        el.textContent = targetText;
-        el.setAttribute("data-text", targetText);
-        return;
-      }
+      setTimeout(() => {
+        showingAlt = !showingAlt;
+        const nextBrand = showingAlt ? altBrand : primaryBrand;
+        const nextIcon = showingAlt ? altIcon : primaryIcon;
+        railBrand.textContent = nextBrand;
+        railBrand.setAttribute("data-text", nextBrand);
+        brandMark.textContent = nextIcon;
+        brandMark.setAttribute("data-text", nextIcon);
+      }, 180);
 
-      el.classList.remove("is-glitching");
-      void el.offsetWidth;
-      el.classList.add("is-glitching");
-
-      const totalFrames = 10;
-      const frameMs = Math.max(24, Math.floor(durationMs / totalFrames));
-      let frame = 0;
-
-      const timer = setInterval(() => {
-        frame++;
-        const progress = frame / totalFrames;
-        const resolvedCount = Math.floor(progress * targetText.length);
-
-        let out = "";
-        for (let i = 0; i < targetText.length; i++) {
-          if (i < resolvedCount || targetText[i] === " " || targetText[i] === "/") {
-            out += targetText[i];
-          } else {
-            out += glyphs[Math.floor(Math.random() * glyphs.length)];
-          }
-        }
-
-        el.textContent = out;
-        el.setAttribute("data-text", out);
-
-        if (frame >= totalFrames) {
-          clearInterval(timer);
-          el.textContent = targetText;
-          el.setAttribute("data-text", targetText);
-          setTimeout(() => el.classList.remove("is-glitching"), 120);
-        }
-      }, frameMs);
-    }
-
-    function runGlitchSwap() {
-      showingAlt = !showingAlt;
-      const nextBrand = showingAlt ? altBrand : primaryBrand;
-      const nextIcon = showingAlt ? altIcon : primaryIcon;
-      const nextFooter = `${nextBrand} // MANIFEST`;
-
-      scrambleTo(elBrand, nextBrand, 380);
-      scrambleTo(elBrandMark, nextIcon, 320);
-      if (elFooter) scrambleTo(elFooter, nextFooter, 380);
-
-      document.title = `${nextBrand} // Multiplayer Web Games Archive`;
-      updateFavicon(nextIcon);
-    }
-
-    setInterval(runGlitchSwap, 4600);
+      setTimeout(() => {
+        railBrand.classList.remove("is-glitching");
+        brandMark.classList.remove("is-glitching");
+      }, 420);
+    }, 5500);
   }
 
-  function syncAudioButton() {
-    const on = audio && audio.isEnabled();
-    audioToggle.setAttribute("aria-pressed", on ? "true" : "false");
-    audioToggleLabel.textContent = on ? "SFX [ON]" : "SFX [OFF]";
-  }
+  /* --------------------------------------------------------------------------
+     BUILD RIBBON SECTIONS + LEFT INDEX
+     -------------------------------------------------------------------------- */
+  function buildPortal() {
+    if (!ribbonTrack || !hudIndexList) return;
 
-  // Live UTC Clock in Top Rail
-  function startClock() {
-    function update() {
-      const now = new Date();
-      const hh = pad2(now.getUTCHours());
-      const mm = pad2(now.getUTCMinutes());
-      const ss = pad2(now.getUTCSeconds());
-      if (railClock) railClock.textContent = `UTC ${hh}:${mm}:${ss}`;
-    }
-    update();
-    setInterval(update, 1000);
-  }
+    const liveCount = games.filter((g) => g.status === "live").length;
+    const stagedCount = games.length - liveCount;
+    const versusCount = games.filter((g) => matchesFilter(g, "versus")).length;
+    const coopCount = games.filter((g) => matchesFilter(g, "coop")).length;
 
-  // Render Category Filter Tabs
-  function renderFilters() {
-    const counts = {
-      all: games.length,
-      coop: games.filter((g) => g.status === "live" && hasCategory(g, "coop")).length,
-      versus: games.filter((g) => g.status === "live" && hasCategory(g, "versus")).length,
-      "coming-soon": games.filter((g) => g.status === "coming-soon").length,
-    };
+    const countAllEl = document.getElementById("countAll");
+    const countVersusEl = document.getElementById("countVersus");
+    const countCoopEl = document.getElementById("countCoop");
+    if (countAllEl) countAllEl.textContent = pad2(games.length);
+    if (countVersusEl) countVersusEl.textContent = pad2(versusCount);
+    if (countCoopEl) countCoopEl.textContent = pad2(coopCount);
+    if (railStatusCount) railStatusCount.textContent = `${liveCount} ONLINE`;
 
-    const defs = [
-      { id: "all", label: "All Units" },
-      { id: "coop", label: "Co-op" },
-      { id: "versus", label: "Versus" },
-    ];
-    if (counts["coming-soon"] > 0) {
-      defs.push({ id: "coming-soon", label: "Coming Soon" });
-    }
+    const firstColor = (games[0] && games[0].theme && games[0].theme.primary) || "#D92626";
+    const lastColor = (games[games.length - 1] && games[games.length - 1].theme && games[games.length - 1].theme.primary) || "#D97706";
 
-    filterGroup.innerHTML = defs
-      .map(
-        (tab) => `
-        <button
-          type="button"
-          class="filter-btn ${activeFilter === tab.id ? "is-active" : ""}"
-          role="tab"
-          aria-selected="${activeFilter === tab.id ? "true" : "false"}"
-          data-filter="${tab.id}"
-        >
-          <span>${tab.label}</span>
-          <span class="filter-count">${pad2(counts[tab.id])}</span>
-        </button>
-      `
-      )
-      .join("");
-
-    filterGroup.querySelectorAll(".filter-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const nextFilter = btn.dataset.filter;
-        if (nextFilter === activeFilter) return;
-        activeFilter = nextFilter;
-        audio?.click();
-
-        const visible = getFilteredGames();
-        if (visible.length && !visible.some((g) => g.id === selectedId)) {
-          selectedId = visible[0].id;
-        }
-        renderFilters();
-        renderCards();
-        renderInspector(false);
-      });
-    });
-  }
-
-  // Render Game Poster Cards
-  function renderCards() {
-    const visible = getFilteredGames();
-
-    if (visibleCountReadout) {
-      visibleCountReadout.textContent = `SHOWING ${pad2(visible.length)} / ${pad2(games.length)} UNITS`;
-    }
-
-    if (!visible.length) {
-      cardsGrid.innerHTML = `
-        <div class="empty-state">
-          NO UNITS MATCH FILTER [${escapeHtml(activeFilter.toUpperCase())}] // SELECT ANOTHER CATEGORY
-        </div>
-      `;
-      return;
-    }
-
-    cardsGrid.innerHTML = visible
-      .map((game, idx) => {
-        const isSelected = game.id === selectedId;
-        const isComingSoon = game.status === "coming-soon";
-        const schematicMarkup = window.getGameSchematic ? window.getGameSchematic(game, "card") : "";
-
-        return `
-          <article
-            class="game-card ${isSelected ? "is-selected" : ""} ${isComingSoon ? "is-coming-soon" : ""}"
-            data-id="${escapeHtml(game.id)}"
-            tabindex="0"
-            role="button"
-            aria-pressed="${isSelected ? "true" : "false"}"
-            aria-label="${escapeHtml(game.title)} — ${escapeHtml(game.modeLabel)}"
-            style="${getThemeStyleAttr(game)}animation-delay: ${Math.min(idx * 45, 280)}ms"
-          >
-            ${isComingSoon ? `<div class="hazard-bar" aria-hidden="true"></div>` : ""}
-
-            <div class="card-header">
-              <div class="card-index">
-                <span class="card-serial">${escapeHtml(game.serial)}</span>
-                <span class="card-code">${escapeHtml(game.code)}</span>
-              </div>
-              <div class="card-status">
-                <span class="status-dot" aria-hidden="true"></span>
-                <span>${isComingSoon ? "STAGED // SOON" : "ONLINE"}</span>
-              </div>
-            </div>
-
-            <div class="card-schematic">
-              ${schematicMarkup}
-              <span class="corner-tick tl" aria-hidden="true"></span>
-              <span class="corner-tick tr" aria-hidden="true"></span>
-              <span class="corner-tick bl" aria-hidden="true"></span>
-              <span class="corner-tick br" aria-hidden="true"></span>
-              ${
-                isComingSoon
-                  ? `
-                    <div class="redacted-overlay">
-                      <span class="classified-stamp">CLASSIFIED // COMING SOON</span>
-                    </div>
-                  `
-                  : ""
-              }
-            </div>
-
-            <div class="card-body">
-              <div class="card-title-row">
-                <h2 class="card-title">${escapeHtml(game.title)}</h2>
-                <span class="card-year">${escapeHtml(game.year)}</span>
-              </div>
-              <p class="card-subtitle">${escapeHtml(game.subtitle)}</p>
-
-              <div class="card-tags">
-                <span class="spec-tag ${isComingSoon ? "" : "tag-accent"}">${escapeHtml(game.players)}</span>
-                <span class="spec-tag">${escapeHtml(game.modeLabel)}</span>
-              </div>
-            </div>
-
-            <div class="card-footer">
-              <span class="card-inspect-hint">
-                ${isSelected ? "● INSPECTING" : "VIEW SPECS →"}
-              </span>
-              ${
-                isComingSoon
-                  ? `<span class="card-launch-link is-locked" data-locked="true">LOCKED ⊘</span>`
-                  : `<a
-                      class="card-launch-link"
-                      href="${escapeHtml(game.url)}"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-launch="true"
-                    >LAUNCH ↗</a>`
-              }
-            </div>
-          </article>
-        `;
-      })
-      .join("");
-
-    // Bind card events
-    cardsGrid.querySelectorAll(".game-card").forEach((cardEl) => {
-      const id = cardEl.dataset.id;
-
-      // Desktop hover updates Spec Inspector smoothly
-      cardEl.addEventListener("mouseenter", () => {
-        if (isMobileViewport()) return;
-        if (lastHoveredId !== id) {
-          lastHoveredId = id;
-          audio?.tick();
-        }
-        if (selectedId !== id) {
-          selectGame(id, { animateInspector: true, openDrawer: false });
-        }
-      });
-
-      // Click card to lock selection (and open drawer on mobile)
-      cardEl.addEventListener("click", (e) => {
-        if (e.target.closest("[data-launch]")) {
-          audio?.launch();
-          return;
-        }
-        if (e.target.closest("[data-locked]")) {
-          audio?.locked();
-        } else {
-          audio?.click();
-        }
-        selectGame(id, { animateInspector: true, openDrawer: isMobileViewport() });
-      });
-
-      // Keyboard focus selection
-      cardEl.addEventListener("keydown", (e) => {
-        if (e.key === " " || e.key === "Enter") {
-          e.preventDefault();
-          const game = games.find((g) => g.id === id);
-          if (e.key === "Enter" && game && game.status === "live") {
-            audio?.launch();
-            window.open(game.url, "_blank", "noopener,noreferrer");
-          } else {
-            if (game && game.status === "coming-soon") audio?.locked();
-            else audio?.click();
-            selectGame(id, { animateInspector: true, openDrawer: isMobileViewport() });
-          }
-        }
-      });
-    });
-  }
-
-  function selectGame(id, { animateInspector = true, openDrawer = false } = {}) {
-    selectedId = id;
-
-    // Update active visual class without rebuilding the entire grid DOM
-    cardsGrid.querySelectorAll(".game-card").forEach((card) => {
-      const match = card.dataset.id === id;
-      card.classList.toggle("is-selected", match);
-      card.setAttribute("aria-pressed", match ? "true" : "false");
-      const hint = card.querySelector(".card-inspect-hint");
-      if (hint) {
-        hint.textContent = match ? "● INSPECTING" : "VIEW SPECS →";
-      }
-    });
-
-    renderInspector(animateInspector);
-
-    if (openDrawer) {
-      openMobileDrawer();
-    }
-  }
-
-  // Render Interactive Spec Inspector Panel
-  function renderInspector(animate = true) {
-    const game = games.find((g) => g.id === selectedId) || games[0];
-    if (!game) return;
-
-    const isComingSoon = game.status === "coming-soon";
-    const schematicMarkup = window.getGameSchematic ? window.getGameSchematic(game, "inspector") : "";
-    const hostDisplay = stripProtocol(game.url);
-
-    applyThemeVars(inspectorPanel, game);
-
-    inspectorPanel.innerHTML = `
-      <div class="inspector-topbar">
-        <span>SPEC INSPECTOR // <span class="inspector-topbar-unit">UNIT ${escapeHtml(game.serial)}</span></span>
-        <button type="button" class="inspector-close-btn" id="inspectorCloseBtn">CLOSE [ESC]</button>
-      </div>
-
-      ${isComingSoon ? `<div class="inspector-hazard" aria-hidden="true"></div>` : ""}
-
-      <div class="inspector-schematic-wrap">
-        ${schematicMarkup}
-        ${
-          isComingSoon
-            ? `
-              <div class="redacted-overlay">
-                <span class="classified-stamp">DEPLOYMENT PENDING</span>
-              </div>
-            `
-            : ""
-        }
-      </div>
-
-      <div class="inspector-body">
-        <div class="inspector-heading-block">
-          <div class="inspector-meta-row">
-            <span class="inspector-mode-pill ${isComingSoon ? "is-staged" : ""}">
-              ${escapeHtml(game.modeLabel)}
-            </span>
-            <span>${escapeHtml(game.code)} // ${escapeHtml(game.year)}</span>
-          </div>
-          <h2 class="inspector-title">${escapeHtml(game.title)}</h2>
-          <p class="inspector-summary">${escapeHtml(game.summary)}</p>
+    // Intro Hero Section
+    let sectionsHtml = `
+      <section
+        class="ribbon-section ribbon-hero"
+        data-section-id="intro"
+        data-section-code="SYS-00"
+        data-section-title="WEB GAMES ARCHIVE"
+        style="--sec-color:#0F26D4;--sec-next-color:${escapeHtml(firstColor)};--reveal:1;"
+      >
+        <div class="hero-kicker">
+          <span>GLADSTONEOG // ${escapeHtml(meta.version || "SYS.2.8")}</span>
+          <span>·</span>
+          <span>INDEX 01–${pad2(games.length)}</span>
         </div>
 
-        <div class="spec-matrix">
-          <div class="spec-cell">
-            <span class="spec-k">MULTIPLAYER</span>
-            <span class="spec-v">${escapeHtml(game.players)}</span>
-          </div>
-          <div class="spec-cell">
-            <span class="spec-k">STATUS</span>
-            <span class="spec-v">${isComingSoon ? "STAGED / DEV" : "LIVE ONLINE"}</span>
-          </div>
-          <div class="spec-cell is-full">
-            <span class="spec-k">RUNTIME ENGINE</span>
-            <span class="spec-v">${escapeHtml(game.engine)}</span>
-          </div>
-          <div class="spec-cell is-full">
-            <span class="spec-k">NETWORK LAYER</span>
-            <span class="spec-v">${escapeHtml(game.network)}</span>
-          </div>
+        <div class="hero-extruded-wrap">
+          <h1 class="extruded-title">WEB GAMES<br />ARCHIVE</h1>
         </div>
 
-        <div>
-          <h3 class="inspector-section-label">ENGINEERING BRIEF</h3>
-          <ul class="highlights-list">
-            ${(game.highlights || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
-          </ul>
-        </div>
+        <p class="hero-tagline">
+          ${escapeHtml(meta.tagline || "Original browser multiplayer games and classic WebAssembly ports — zero-install online play over WebRTC P2P & Cloudflare Durable Objects.")}
+        </p>
 
-        <div>
-          <h3 class="inspector-section-label">PRIMARY CONTROLS</h3>
-          <div class="controls-grid">
-            ${(game.controls || [])
-              .map(
-                (ctrl) => `
-                <div class="control-item">
-                  <kbd class="keycap">${escapeHtml(ctrl.keys)}</kbd>
-                  <span class="control-action">${escapeHtml(ctrl.action)}</span>
-                </div>
-              `
-              )
-              .join("")}
+        <div class="hero-metrics-plate">
+          <div class="hero-metric-cell">
+            <span class="hero-metric-val">${pad2(liveCount)}</span>
+            <span class="hero-metric-lbl">Deployed</span>
+          </div>
+          <div class="hero-metric-cell">
+            <span class="hero-metric-val">${pad2(stagedCount)}</span>
+            <span class="hero-metric-lbl">Staged</span>
+          </div>
+          <div class="hero-metric-cell">
+            <span class="hero-metric-val">P2P</span>
+            <span class="hero-metric-lbl">WebRTC + DO</span>
           </div>
         </div>
-
-        <div>
-          <h3 class="inspector-section-label">${isComingSoon ? "STAGED ENDPOINT" : "WORKER ENDPOINT"}</h3>
-          <div class="endpoint-box">
-            <span class="endpoint-url" title="${escapeHtml(game.url)}">${escapeHtml(hostDisplay)}</span>
-            <button type="button" class="copy-btn" id="copyEndpointBtn">COPY</button>
-          </div>
-        </div>
-
-        ${
-          isComingSoon
-            ? `
-              <button type="button" class="launch-cta is-disabled" id="lockedCtaBtn" aria-disabled="true">
-                <span>DEPLOYMENT PENDING</span>
-                <span class="launch-cta-arrow">LOCKED ⊘</span>
-              </button>
-              <p class="staged-note">
-                UNIT ${escapeHtml(game.serial)} (${escapeHtml(game.code)}) is currently under construction &amp; multiplayer staging. Flip <code>status: "live"</code> in <code>games.js</code> once ready.
-              </p>
-            `
-            : `
-              <a
-                href="${escapeHtml(game.url)}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="launch-cta"
-                id="inspectorLaunchBtn"
-              >
-                <span>LAUNCH ${escapeHtml(game.title)}</span>
-                <span class="launch-cta-arrow">DEPLOY ↗</span>
-              </a>
-            `
-        }
-      </div>
+      </section>
     `;
 
-    if (animate) {
-      inspectorPanel.classList.remove("is-updating");
-      void inspectorPanel.offsetWidth;
-      inspectorPanel.classList.add("is-updating");
+    // Left Index starts with Intro
+    let indexHtml = `
+      <button type="button" class="index-item is-active" data-section-id="intro">
+        <span class="index-item-label">00 · Archive Intro</span>
+        <span class="index-item-dot"></span>
+      </button>
+    `;
+
+    // Render all 13 Game Sections
+    games.forEach((game, idx) => {
+      const nextGame = games[idx + 1];
+      const secColor = (game.theme && game.theme.primary) || "#1D4ED8";
+      const nextColor = (nextGame && nextGame.theme && nextGame.theme.primary) || "#07080A";
+      const isLive = game.status === "live";
+      const statusLabel = isLive ? "ONLINE" : "STAGED";
+      const statusClass = isLive ? "section-status-pill--live" : "section-status-pill--staged";
+      const schematicSvg =
+        typeof window.getGameSchematic === "function" ? window.getGameSchematic(game, "panel") : "";
+
+      const highlightsHtml = (game.highlights || [])
+        .map((h) => `<li>${escapeHtml(h)}</li>`)
+        .join("");
+
+      const controlsHtml = (game.controls || [])
+        .map(
+          (c) => `
+          <div class="control-keycap">
+            <kbd>${escapeHtml(c.keys)}</kbd>
+            <span>${escapeHtml(c.action)}</span>
+          </div>`
+        )
+        .join("");
+
+      sectionsHtml += `
+        <section
+          class="ribbon-section ${isLive ? "" : "is-staged"}"
+          data-section-id="${escapeHtml(game.id)}"
+          data-section-code="${escapeHtml(game.code)}"
+          data-section-title="${escapeHtml(game.title)}"
+          data-category="${escapeHtml(Array.isArray(game.category) ? game.category.join(",") : game.category)}"
+          style="--sec-color:${escapeHtml(secColor)};--sec-next-color:${escapeHtml(nextColor)};--reveal:0.5;"
+        >
+          <div class="section-inner">
+            <!-- Extruded 3D Title Standing Off Plane -->
+            <div class="section-title-stage">
+              <div class="section-meta-kicker">
+                <span>${escapeHtml(game.serial)} // ${escapeHtml(game.modeLabel)}</span>
+                <span class="section-status-pill ${statusClass}">${statusLabel}</span>
+              </div>
+              <h2 class="section-title-3d">${escapeHtml(game.title)}</h2>
+              <p class="section-subtitle">${escapeHtml(game.subtitle)}</p>
+            </div>
+
+            <!-- Raised 2.5D Glass Panel with CAD Dimensions -->
+            <div class="cad-frame-wrap">
+              <span class="cad-dim-top" aria-hidden="true">x(t) // Δz = 42mm</span>
+              <span class="cad-dim-left" aria-hidden="true">0.6 m · ELEV</span>
+              <span class="cad-dim-bottom" aria-hidden="true">SPAN 0.9 m // WASM-NET</span>
+
+              <article class="glass-panel">
+                <div class="panel-header">
+                  <div class="panel-badges">
+                    <span class="panel-chip">${escapeHtml(game.serial)} · ${escapeHtml(game.code)}</span>
+                    <span class="panel-chip">${escapeHtml(game.players)}</span>
+                    <span class="panel-chip">${escapeHtml(game.year)}</span>
+                  </div>
+                  <div class="panel-actions">
+                    <button
+                      type="button"
+                      class="btn-copy-link"
+                      data-copy-url="${escapeHtml(game.url)}"
+                      data-game-title="${escapeHtml(game.title)}"
+                    >
+                      COPY URL
+                    </button>
+                    <a
+                      href="${isLive ? escapeHtml(game.url) : "#"}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn-launch ${isLive ? "" : "is-disabled"}"
+                      data-launch-id="${escapeHtml(game.id)}"
+                      ${isLive ? "" : 'aria-disabled="true" tabindex="-1"'}
+                    >
+                      <span>${isLive ? "LAUNCH GAME" : "STAGED"}</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </div>
+
+                <div class="panel-body">
+                  <div class="panel-visual-col">
+                    <div class="panel-schematic-box">
+                      ${schematicSvg}
+                    </div>
+                    <!-- 2.5D Constellation Node Graph -->
+                    <div class="constellation-cluster" aria-hidden="true">
+                      <svg class="constellation-lines" viewBox="0 0 300 112" preserveAspectRatio="none">
+                        <line x1="150" y1="56" x2="48" y2="18" />
+                        <line x1="150" y1="56" x2="252" y2="20" />
+                        <line x1="150" y1="56" x2="54" y2="94" />
+                        <line x1="150" y1="56" x2="250" y2="94" />
+                        <circle cx="48" cy="18" r="2.5" />
+                        <circle cx="252" cy="20" r="2.5" />
+                        <circle cx="54" cy="94" r="2.5" />
+                        <circle cx="250" cy="94" r="2.5" />
+                      </svg>
+                      <div class="constellation-hub">${escapeHtml(game.code)}</div>
+                      <div class="constellation-node constellation-node--tl">${escapeHtml(game.players)}</div>
+                      <div class="constellation-node constellation-node--tr">${escapeHtml(game.year)}</div>
+                      <div class="constellation-node constellation-node--bl">${escapeHtml(statusLabel)}</div>
+                      <div class="constellation-node constellation-node--br">${escapeHtml(game.serial)} / ${pad2(games.length)}</div>
+                    </div>
+                  </div>
+                  <div class="panel-details">
+                    <p class="panel-summary">${escapeHtml(game.summary)}</p>
+                    <ul class="panel-highlights">${highlightsHtml}</ul>
+                    <div class="panel-controls">${controlsHtml}</div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- 4-Column Fine-Print Spec Row -->
+            <div class="fineprint-grid">
+              <div class="fineprint-col">
+                <strong>01 // Runtime Engine</strong>
+                ${escapeHtml(game.engine)}
+              </div>
+              <div class="fineprint-col">
+                <strong>02 // Network Layer</strong>
+                ${escapeHtml(game.network)}
+              </div>
+              <div class="fineprint-col">
+                <strong>03 // Mode &amp; Scale</strong>
+                ${escapeHtml(game.modeLabel)} · ${escapeHtml(game.players)}
+              </div>
+              <div class="fineprint-col">
+                <strong>04 // Endpoint Node</strong>
+                ${escapeHtml(String(game.url || "").replace(/^https?:\/\//i, "").replace(/\/$/, ""))}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+
+      indexHtml += `
+        <button type="button" class="index-item" data-section-id="${escapeHtml(game.id)}">
+          <span class="index-item-label">${escapeHtml(game.serial)} · ${escapeHtml(game.title)}</span>
+          <span class="index-item-dot"></span>
+        </button>
+      `;
+    });
+
+    sectionsHtml += `
+      <footer class="ribbon-endcap" style="--end-color:${escapeHtml(lastColor)};">
+        <div>GLADSTONEOG // JOHANSANS999 — END OF ARCHIVE (${pad2(games.length)} TITLES)</div>
+        <div>ZERO-INSTALL BROWSER MULTIPLAYER · WEBRTC P2P &amp; CLOUDFLARE DURABLE OBJECTS</div>
+      </footer>
+    `;
+
+    ribbonTrack.innerHTML = sectionsHtml;
+    hudIndexList.innerHTML = indexHtml;
+  }
+
+  /* --------------------------------------------------------------------------
+     FILTERING
+     -------------------------------------------------------------------------- */
+  function applyFilter(filter) {
+    activeFilter = filter;
+    const labelMap = {
+      all: `ALL (${games.length})`,
+      versus: `VERSUS (${games.filter((g) => matchesFilter(g, "versus")).length})`,
+      coop: `CO-OP (${games.filter((g) => matchesFilter(g, "coop")).length})`,
+    };
+    if (filterCurrentLabel) {
+      filterCurrentLabel.textContent = labelMap[filter] || labelMap.all;
     }
 
-    // Bind Inspector internal buttons
-    const closeBtn = document.getElementById("inspectorCloseBtn");
-    if (closeBtn) {
-      closeBtn.addEventListener("click", () => {
-        audio?.click();
-        closeMobileDrawer();
+    if (filterDropdownMenu) {
+      filterDropdownMenu.querySelectorAll(".filter-option").forEach((btn) => {
+        const active = btn.dataset.filter === filter;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
       });
     }
 
-    const copyBtn = document.getElementById("copyEndpointBtn");
-    if (copyBtn) {
-      copyBtn.addEventListener("click", () => {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(game.url).catch(() => {});
+    const visibleGameIds = new Set(["intro"]);
+    games.forEach((g) => {
+      if (matchesFilter(g, filter)) visibleGameIds.add(g.id);
+    });
+
+    ribbonTrack.querySelectorAll(".ribbon-section[data-section-id]").forEach((sec) => {
+      sec.classList.toggle("is-hidden", !visibleGameIds.has(sec.dataset.sectionId));
+    });
+
+    hudIndexList.querySelectorAll(".index-item[data-section-id]").forEach((item) => {
+      item.classList.toggle("is-hidden", !visibleGameIds.has(item.dataset.sectionId));
+    });
+
+    window.scrollTo({ top: 0, behavior: "auto" });
+    if (window.RibbonEngine) {
+      window.RibbonEngine.refreshSections({ resetToTop: true });
+    }
+    if (audio) audio.click();
+  }
+
+  /* --------------------------------------------------------------------------
+     HUD & INTERACTION BINDINGS
+     -------------------------------------------------------------------------- */
+  function syncAudioUI() {
+    if (!audio || !audioToggle) return;
+    const on = audio.isEnabled();
+    audioToggle.setAttribute("aria-pressed", on ? "true" : "false");
+    if (audioToggleLabel) audioToggleLabel.textContent = on ? "SFX ON" : "SFX";
+  }
+
+  function updateUtcClock() {
+    if (!railClock) return;
+    const now = new Date();
+    const hh = pad2(now.getUTCHours());
+    const mm = pad2(now.getUTCMinutes());
+    const ss = pad2(now.getUTCSeconds());
+    railClock.textContent = `UTC ${hh}:${mm}:${ss}`;
+  }
+
+  function bindEvents() {
+    // Filter dropdown open/close
+    if (filterDropdownBtn && filterDropdownWrap) {
+      filterDropdownBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = filterDropdownWrap.classList.toggle("is-open");
+        filterDropdownBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!filterDropdownWrap.contains(e.target)) {
+          filterDropdownWrap.classList.remove("is-open");
+          filterDropdownBtn.setAttribute("aria-expanded", "false");
         }
-        audio?.copy();
-        copyBtn.textContent = "COPIED ✓";
-        copyBtn.classList.add("is-copied");
-        setTimeout(() => {
-          copyBtn.textContent = "COPY";
-          copyBtn.classList.remove("is-copied");
-        }, 1400);
       });
     }
 
-    const launchBtn = document.getElementById("inspectorLaunchBtn");
-    if (launchBtn) {
-      launchBtn.addEventListener("click", () => {
-        audio?.launch();
+    if (filterDropdownMenu) {
+      filterDropdownMenu.addEventListener("click", (e) => {
+        const opt = e.target.closest(".filter-option");
+        if (!opt) return;
+        applyFilter(opt.dataset.filter || "all");
+        filterDropdownWrap.classList.remove("is-open");
+        filterDropdownBtn.setAttribute("aria-expanded", "false");
       });
     }
 
-    const lockedBtn = document.getElementById("lockedCtaBtn");
-    if (lockedBtn) {
-      lockedBtn.addEventListener("click", () => {
-        audio?.locked();
+    // Left index click -> smooth scroll to section
+    if (hudIndexList) {
+      hudIndexList.addEventListener("click", (e) => {
+        const btn = e.target.closest(".index-item");
+        if (!btn) return;
+        if (audio) audio.click();
+        if (window.RibbonEngine) {
+          window.RibbonEngine.scrollToSection(btn.dataset.sectionId);
+        }
+        if (hudIndex && hudIndex.classList.contains("is-mobile-open")) {
+          hudIndex.classList.remove("is-mobile-open");
+          if (mobileIndexToggle) mobileIndexToggle.setAttribute("aria-expanded", "false");
+        }
       });
     }
-  }
 
-  // Mobile Drawer Controls
-  function openMobileDrawer() {
-    inspectorColumn.classList.add("is-drawer-open");
-    drawerBackdrop.classList.add("is-open");
-    document.body.style.overflow = "hidden";
-  }
-
-  function closeMobileDrawer() {
-    inspectorColumn.classList.remove("is-drawer-open");
-    drawerBackdrop.classList.remove("is-open");
-    document.body.style.overflow = "";
-  }
-
-  drawerBackdrop.addEventListener("click", () => {
-    audio?.click();
-    closeMobileDrawer();
-  });
-
-  // Audio Toggle
-  audioToggle.addEventListener("click", () => {
-    audio?.toggle();
-    syncAudioButton();
-  });
-
-  // Global Keyboard Navigation (↑ ↓ ← → to cycle units, Enter to launch, Esc to close mobile drawer)
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      closeMobileDrawer();
-      return;
+    if (mobileIndexToggle && hudIndex) {
+      mobileIndexToggle.addEventListener("click", () => {
+        const open = hudIndex.classList.toggle("is-mobile-open");
+        mobileIndexToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      });
     }
 
-    // Ignore arrow keys if user is focused on a filter button or link
-    const tag = document.activeElement?.tagName;
-    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    // Copy URL & Launch buttons
+    if (ribbonTrack) {
+      ribbonTrack.addEventListener("click", async (e) => {
+        const copyBtn = e.target.closest(".btn-copy-link");
+        if (copyBtn) {
+          const url = copyBtn.dataset.copyUrl;
+          const title = copyBtn.dataset.gameTitle || "Game";
+          try {
+            await navigator.clipboard.writeText(url);
+            if (audio) audio.copy();
+            showToast(`COPIED ${title} URL`);
+          } catch (_) {
+            showToast(url);
+          }
+          return;
+        }
 
-    const visible = getFilteredGames();
-    if (!visible.length) return;
+        const launchLink = e.target.closest(".btn-launch");
+        if (launchLink) {
+          if (launchLink.classList.contains("is-disabled")) {
+            e.preventDefault();
+            if (audio) audio.locked();
+            showToast("UNIT STAGED // COMING SOON");
+          } else if (audio) {
+            audio.launch();
+          }
+        }
+      });
+    }
 
-    const currentIdx = Math.max(0, visible.findIndex((g) => g.id === selectedId));
+    // Audio Toggle
+    if (audioToggle && audio) {
+      audioToggle.addEventListener("click", () => {
+        audio.toggle();
+        syncAudioUI();
+      });
+    }
 
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-      e.preventDefault();
-      const next = visible[(currentIdx + 1) % visible.length];
-      audio?.tick();
-      selectGame(next.id, { animateInspector: true, openDrawer: false });
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-      e.preventDefault();
-      const prev = visible[(currentIdx - 1 + visible.length) % visible.length];
-      audio?.tick();
-      selectGame(prev.id, { animateInspector: true, openDrawer: false });
-    } else if (e.key === "Enter" && tag === "BODY") {
-      const current = visible[currentIdx];
-      if (!current) return;
-      if (current.status === "live") {
-        audio?.launch();
-        window.open(current.url, "_blank", "noopener,noreferrer");
-      } else {
-        audio?.locked();
+    // Back to top
+    if (backToTopBtn) {
+      backToTopBtn.addEventListener("click", () => {
+        if (audio) audio.click();
+        if (window.RibbonEngine) window.RibbonEngine.scrollToTop();
+      });
+    }
+
+    if (hudBrandLink) {
+      hudBrandLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (audio) audio.click();
+        if (window.RibbonEngine) window.RibbonEngine.scrollToTop();
+      });
+    }
+
+    // Keyboard navigation: ArrowUp / ArrowDown jumps sections, Enter launches active game
+    window.addEventListener("keydown", (e) => {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (!window.RibbonEngine) return;
+
+      const ids = window.RibbonEngine.getVisibleIds();
+      if (!ids.length) return;
+      const curId = window.RibbonEngine.getCurrentId();
+      const curIdx = Math.max(0, ids.indexOf(curId));
+
+      if (e.key === "ArrowDown" || e.key === "PageDown") {
+        e.preventDefault();
+        const nextIdx = Math.min(ids.length - 1, curIdx + 1);
+        window.RibbonEngine.scrollToSection(ids[nextIdx]);
+      } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+        e.preventDefault();
+        const prevIdx = Math.max(0, curIdx - 1);
+        window.RibbonEngine.scrollToSection(ids[prevIdx]);
+      } else if (e.key === "Enter" && curId && curId !== "intro") {
+        const activeBtn = document.activeElement;
+        if (activeBtn && (activeBtn.tagName === "A" || activeBtn.tagName === "BUTTON")) return;
+        const game = games.find((g) => g.id === curId);
+        if (game && game.status === "live" && game.url) {
+          if (audio) audio.launch();
+          window.open(game.url, "_blank", "noopener,noreferrer");
+        }
       }
-    }
-  });
+    });
+  }
 
-  // Bootstrap Portal
-  initHeaderMeta();
-  startBrandGlitchCycle();
-  startClock();
-  renderFilters();
-  renderCards();
-  renderInspector(false);
+  /* --------------------------------------------------------------------------
+     CUSTOM CONTEXT MENU (Launch Game / Copy URL)
+     -------------------------------------------------------------------------- */
+  function initContextMenu() {
+    if (!ctxMenu || !ctxMenuHead) return;
+    const launchBtn = ctxMenu.querySelector('.ctx-item[data-action="launch"]');
+    let activeCtxGame = null;
+
+    function resolveContextGame(target) {
+      let id = null;
+      const indexBtn = target && target.closest ? target.closest(".index-item[data-section-id]") : null;
+      if (indexBtn && indexBtn.dataset.sectionId !== "intro") {
+        id = indexBtn.dataset.sectionId;
+      }
+      if (!id) {
+        const sec = target && target.closest ? target.closest(".ribbon-section[data-section-id]") : null;
+        if (sec && sec.dataset.sectionId !== "intro") {
+          id = sec.dataset.sectionId;
+        }
+      }
+      if (!id && window.RibbonEngine) {
+        const cur = window.RibbonEngine.getCurrentId();
+        if (cur && cur !== "intro") id = cur;
+      }
+
+      let game = id ? games.find((g) => g.id === id) : null;
+      if (!game && window.RibbonEngine) {
+        const firstGameId = window.RibbonEngine.getVisibleIds().find((vid) => vid !== "intro");
+        if (firstGameId) game = games.find((g) => g.id === firstGameId) || null;
+      }
+      return game || games[0] || null;
+    }
+
+    function closeMenu() {
+      if (ctxMenu.hidden) return;
+      ctxMenu.classList.remove("is-open");
+      ctxMenu.hidden = true;
+      activeCtxGame = null;
+    }
+
+    document.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      const game = resolveContextGame(e.target);
+      if (!game) return;
+
+      activeCtxGame = game;
+      ctxMenuHead.textContent = `${game.serial} · ${game.title}`;
+      if (launchBtn) {
+        launchBtn.disabled = game.status !== "live";
+      }
+
+      ctxMenu.hidden = false;
+      ctxMenu.classList.remove("is-open");
+
+      const w = ctxMenu.offsetWidth || 200;
+      const h = ctxMenu.offsetHeight || 110;
+      const x = Math.max(8, Math.min(window.innerWidth - w - 8, e.clientX));
+      const y = Math.max(8, Math.min(window.innerHeight - h - 8, e.clientY));
+      ctxMenu.style.left = `${x}px`;
+      ctxMenu.style.top = `${y}px`;
+
+      requestAnimationFrame(() => ctxMenu.classList.add("is-open"));
+      if (audio) audio.tick();
+    });
+
+    ctxMenu.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".ctx-item");
+      if (!btn || btn.disabled || !activeCtxGame) return;
+
+      const game = activeCtxGame;
+      const action = btn.dataset.action;
+      closeMenu();
+
+      if (action === "launch" && game.status === "live" && game.url) {
+        if (audio) audio.launch();
+        window.open(game.url, "_blank", "noopener,noreferrer");
+      } else if (action === "copy" && game.url) {
+        try {
+          await navigator.clipboard.writeText(game.url);
+          if (audio) audio.copy();
+          showToast(`COPIED ${game.title} URL`);
+        } catch (_) {
+          showToast(game.url);
+        }
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!ctxMenu.hidden && !ctxMenu.contains(e.target)) closeMenu();
+    });
+    window.addEventListener("scroll", closeMenu, { passive: true });
+    window.addEventListener("blur", closeMenu);
+    window.addEventListener("resize", closeMenu, { passive: true });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeMenu();
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     BOOTSTRAP
+     -------------------------------------------------------------------------- */
+  function init() {
+    runPreloader();
+    initCursor();
+    initBrandGlitch();
+    initContextMenu();
+    syncAudioUI();
+    updateUtcClock();
+    setInterval(updateUtcClock, 1000);
+
+    if (window.Scene && sceneBackdrop) {
+      window.Scene.init(sceneBackdrop);
+    }
+
+    buildPortal();
+    bindEvents();
+
+    if (window.RibbonEngine) {
+      window.RibbonEngine.init({
+        trackEl: ribbonTrack,
+        tiltEl: stageTilt,
+        spacerEl: scrollSpacer,
+        leaderPathsEl: leaderPaths,
+        onActiveChange(metric) {
+          if (!metric) return;
+
+          if (hudIndexList) {
+            hudIndexList.querySelectorAll(".index-item").forEach((item) => {
+              item.classList.toggle("is-active", item.dataset.sectionId === metric.id);
+            });
+          }
+
+          if (hudActiveCode) hudActiveCode.textContent = metric.code || "SYS";
+          if (hudActiveTitle) hudActiveTitle.textContent = metric.title || "ARCHIVE";
+
+          const ids = window.RibbonEngine.getVisibleIds();
+          const idx = Math.max(0, ids.indexOf(metric.id));
+          if (hudIndexCounter) {
+            hudIndexCounter.textContent = `${pad2(idx)} / ${pad2(Math.max(0, ids.length - 1))}`;
+          }
+
+          if (hasMounted && audio) {
+            audio.tick();
+          }
+          hasMounted = true;
+        },
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 })();
