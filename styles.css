@@ -218,6 +218,25 @@ body.is-building .cartridge:not(.is-built-el) .cart-shell {
   transform: scale(0.76) translateY(22px);
 }
 
+/* Suppress transitions & build transforms during synchronous resting-rect measurement
+   while keeping opacity: 0 intact so there is never a visible pre-build flash */
+body.is-measuring .b-item,
+body.is-measuring .b-sub,
+body.is-measuring .keycap-pill,
+body.is-measuring .scrubber-dot,
+body.is-measuring .cart-shell {
+  transition: none !important;
+  animation: none !important;
+}
+
+body.is-building.is-measuring .b-item:not(.is-built-el),
+body.is-building.is-measuring .b-sub:not(.is-built-el),
+body.is-building.is-measuring .keycap-pill:not(.is-built-el),
+body.is-building.is-measuring .scrubber-dot:not(.is-built-el),
+body.is-building.is-measuring .cartridge:not(.is-built-el) .cart-shell {
+  transform: none !important;
+}
+
 .cart-shell {
   border-radius: var(--radius-card);
   background: var(--surface);
@@ -651,7 +670,7 @@ body.is-building .hero-word.is-built-el .hero-underline path {
   transition: opacity 0.2s ease;
 }
 
-.cartridge.is-front .cart-art-secret.is-liquid-active {
+.cart-art-secret.is-liquid-active {
   opacity: 1;
 }
 
@@ -802,11 +821,16 @@ body.is-building .hero-word.is-built-el .hero-underline path {
   box-shadow: 0 1px 0 var(--border-ink);
 }
 
+/* Prevent clicking INFO / PLAY on non-focused flanking cards; clicks fall through to focus the card */
+.cartridge:not(.is-front) .cart-info-btn,
+.cartridge:not(.is-front) .cart-play-btn {
+  pointer-events: none;
+}
+
 /* Side Carousel Nav Arrows */
 .nav-arrow {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
+  top: calc(50% - 22px);
   z-index: 400;
   width: 44px;
   height: 44px;
@@ -822,8 +846,8 @@ body.is-building .hero-word.is-built-el .hero-underline path {
   box-shadow: var(--shadow-toy-sm);
 }
 
-.nav-arrow:hover { transform: translateY(-50%) scale(1.08); }
-.nav-arrow:active { transform: translateY(-46%) scale(0.96); box-shadow: 0 1px 0 var(--border-ink); }
+.nav-arrow:hover { transform: scale(1.08); }
+.nav-arrow:active { transform: translateY(2px) scale(0.96); box-shadow: 0 1px 0 var(--border-ink); }
 .nav-arrow--prev { left: 8px; }
 .nav-arrow--next { right: 8px; }
 
@@ -1205,7 +1229,7 @@ body.is-building .hero-word.is-built-el .hero-underline path {
   .turntable-stage { height: 348px; }
   .spotlight-bar { border-radius: 18px; padding: 8px 12px; justify-content: flex-start; }
   .keycaps-wrap { width: 100%; max-width: 100%; }
-  .nav-arrow { width: 36px; height: 36px; font-size: 15px; }
+  .nav-arrow { top: calc(50% - 18px); width: 36px; height: 36px; font-size: 15px; }
   .nav-arrow--prev { left: 2px; }
   .nav-arrow--next { right: 2px; }
   .spec-top-grid, .spec-meta-row { grid-template-columns: 1fr; }
@@ -1218,7 +1242,8 @@ body.is-building .hero-word.is-built-el .hero-underline path {
   body.is-building .b-sub,
   body.is-building .keycap-pill,
   body.is-building .scrubber-dot,
-  body.is-building .cartridge {
+  body.is-building .cartridge,
+  body.is-building .cartridge .cart-shell {
     opacity: 1 !important;
     transform: none !important;
     pointer-events: auto !important;

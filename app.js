@@ -85,19 +85,20 @@
   let showingAltBrand = false;
   let buildTimers = [];
   let isBuilding = false;
+  let buildRects = new WeakMap();
 
-  // Cartridge Liquid Mask State (cartTrail[0] = persistent cursor anchor, cartTrail[1..7] = motion wake)
-  const CART_BLOBS = 8;
-  const cartTrail = Array.from({ length: CART_BLOBS }, () => ({ x: 180, y: 80, r: 0, targetR: 0 }));
+  // Unified Screen-Space Cartridge Liquid Mask State (carries smoothly across cards!)
+  // cartTrail[0] = persistent stationary cursor anchor, cartTrail[1..9] = motion wake
+  const CART_BLOBS = 10;
+  const cartTrail = Array.from({ length: CART_BLOBS }, () => ({ x: -9999, y: -9999, r: 0, targetR: 0 }));
   let cartTrailHead = 1;
-  let cartHoverX = 180;
-  let cartHoverY = 80;
-  let activeArtWrap = null;
-  let activeMaskCircles = [];
-  let activeRimCircle = null;
-  let activeSecretLayer = null;
+  let cartPointerInside = false;
+  let cartPointerX = -9999;
+  let cartPointerY = -9999;
+  let lastCartMoveX = -9999;
+  let lastCartMoveY = -9999;
+  let cartLiquidEntries = [];
   let cartLiquidRaf = null;
-  let cartLiquidHovering = false;
 
   function escapeHtml(str) {
     return String(str ?? "")
@@ -158,68 +159,54 @@
   }
 
   /* --------------------------------------------------------------------------
-     REAL-TIME GOOEY LIQUID CURSOR REVEAL DIRECTLY ON CARTRIDGE ARTWORK
+     UNIFIED SCREEN-SPACE GOOEY LIQUID CURSOR REVEAL ACROSS ALL CARTRIDGES
+     (Seamlessly bridges across adjacent cards and persists while stationary)
      -------------------------------------------------------------------------- */
-  function attachCartridgeLiquid(cardEl) {
-    if (!cardEl) return;
-    const artWrap = cardEl.querySelector(".cart-art-wrap");
-    if (!artWrap) return;
+  function clearCardLiquidEntry(entry) {
+    if (!entry) return;
+    for (let i = 0; i < entry.circles.length; i++) {
+      entry.circles[i].setAttribute("r", "0");
+    }
+    if (entry.rimCircle) entry.rimCircle.style.opacity = "0";
+    if (entry.secretLayer) entry.secretLayer.classList.remove("is-liquid-active");
+    entry.wasActive = false;
+  }
 
-    activeArtWrap = artWrap;
-    activeSecretLayer = artWrap.querySelector(".cart-art-secret");
-    const maskGroup = artWrap.querySelector(".cart-liquid-mask-group");
-    activeRimCircle = artWrap.querySelector(".cart-liquid-rim");
-    activeMaskCircles = maskGroup ? Array.from(maskGroup.querySelectorAll("circle")) : [];
-
-    // Reset trail when switching active card
+  function clearAllCartLiquid() {
     cartTrail.forEach((b) => {
       b.r = 0;
       b.targetR = 0;
     });
-    cartLiquidHovering = false;
-    updateCartLiquidSvg();
+    cartLiquidEntries.forEach(clearCardLiquidEntry);
   }
 
-  function updateCartLiquidSvg() {
-    let maxR = 0;
-    for (let i = 0; i < activeMaskCircles.length && i < cartTrail.length; i++) {
-      const b = cartTrail[i];
-      const c = activeMaskCircles[i];
-      c.setAttribute("cx", b.x.toFixed(1));
-      c.setAttribute("cy", b.y.toFixed(1));
-      c.setAttribute("r", b.r.toFixed(1));
-      if (b.r > maxR) maxR = b.r;
-    }
-
-    if (activeRimCircle) {
-      const lead = cartTrail[0];
-      if (lead && lead.r > 4) {
-        activeRimCircle.setAttribute("cx", lead.x.toFixed(1));
-        activeRimCircle.setAttribute("cy", lead.y.toFixed(1));
-        activeRimCircle.setAttribute("r", (lead.r * 0.92).toFixed(1));
-        activeRimCircle.style.opacity = Math.min(0.85, lead.r / 42).toFixed(2);
-      } else {
-        activeRimCircle.style.opacity = "0";
-      }
-    }
-
-    if (activeSecretLayer) {
-      activeSecretLayer.classList.toggle("is-liquid-active", maxR > 1.2);
-    }
+  function emitCartWakeBlob(x, y, targetR = 39) {
+    const b = cartTrail[cartTrailHead];
+    cartTrailHead = cartTrailHead >= CART_BLOBS - 1 ? 1 : cartTrailHead + 1;
+    b.x = x;
+    b.y = y;
+    b.targetR = targetR;
+    b.r = Math.max(b.r, 14);
   }
 
   function stepCartLiquid(now) {
     cartLiquidRaf = null;
-    let alive = false;
     const t = now || performance.now();
+
+    let wakeAlive = false;
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    let hasVisibleBlob = false;
 
     for (let i = 0; i < cartTrail.length; i++) {
       const b = cartTrail[i];
       if (i === 0) {
-        if (cartLiquidHovering) {
-          b.x += (cartHoverX - b.x) * 0.38;
-          b.y += (cartHoverY - b.y) * 0.38;
-          const breathR = 46 + Math.sin(t * 0.0038) * 2.4;
+        if (cartPointerInside) {
+          b.x += (cartPointerX - b.x) * 0.42;
+          b.y += (cartPointerY - b.y) * 0.42;
+          const breathR = 42 + Math.sin(t * 0.0038) * 2.2;
           b.targetR = breathR;
           b.r += (breathR - b.r) * 0.28;
         } else {
@@ -227,58 +214,140 @@
           b.r *= 0.82;
         }
       } else {
-        const decay = cartLiquidHovering ? 0.9 : 0.84;
-        if (b.targetR > 0.4) {
-          b.r += (b.targetR - b.r) * 0.32;
-          b.targetR *= decay;
+        if (b.targetR > 0.5) {
+          b.r += (b.targetR - b.r) * 0.34;
+          b.targetR *= 0.925;
         } else {
           b.targetR = 0;
-          b.r *= 0.82;
+          b.r *= 0.84;
         }
+        if (b.r > 0.8) wakeAlive = true;
       }
-      if (b.r > 0.6) alive = true;
+
+      if (b.r > 0.8) {
+        hasVisibleBlob = true;
+        if (b.x - b.r < minX) minX = b.x - b.r;
+        if (b.y - b.r < minY) minY = b.y - b.r;
+        if (b.x + b.r > maxX) maxX = b.x + b.r;
+        if (b.y + b.r > maxY) maxY = b.y + b.r;
+      }
     }
 
-    updateCartLiquidSvg();
+    let anyCardActive = false;
+    const pad = 16;
 
-    if (alive || cartLiquidHovering) {
+    for (let eIdx = 0; eIdx < cartLiquidEntries.length; eIdx++) {
+      const entry = cartLiquidEntries[eIdx];
+      if (!entry.artWrap || !entry.card.isConnected || entry.card.style.visibility === "hidden" || !hasVisibleBlob) {
+        if (entry.wasActive) clearCardLiquidEntry(entry);
+        continue;
+      }
+
+      const rect = entry.artWrap.getBoundingClientRect();
+      if (
+        rect.width <= 0 ||
+        rect.height <= 0 ||
+        maxX < rect.left - pad ||
+        minX > rect.right + pad ||
+        maxY < rect.top - pad ||
+        minY > rect.bottom + pad
+      ) {
+        if (entry.wasActive) clearCardLiquidEntry(entry);
+        continue;
+      }
+
+      const sx = 360 / rect.width;
+      const sy = 160 / rect.height;
+      const sAvg = (sx + sy) * 0.5;
+      let cardHasOverlap = false;
+
+      for (let i = 0; i < entry.circles.length && i < cartTrail.length; i++) {
+        const b = cartTrail[i];
+        const c = entry.circles[i];
+        if (b.r <= 0.8) {
+          c.setAttribute("r", "0");
+          continue;
+        }
+        const vx = (b.x - rect.left) * sx;
+        const vy = (b.y - rect.top) * sy;
+        const vr = b.r * sAvg;
+
+        if (vx + vr > -14 && vx - vr < 374 && vy + vr > -14 && vy - vr < 174) {
+          c.setAttribute("cx", vx.toFixed(1));
+          c.setAttribute("cy", vy.toFixed(1));
+          c.setAttribute("r", vr.toFixed(1));
+          if (vr > 1.2) cardHasOverlap = true;
+        } else {
+          c.setAttribute("r", "0");
+        }
+      }
+
+      if (entry.rimCircle) {
+        const lead = cartTrail[0];
+        const lvx = (lead.x - rect.left) * sx;
+        const lvy = (lead.y - rect.top) * sy;
+        const lvr = lead.r * sAvg;
+        if (
+          lead.r > 4 &&
+          lvx + lvr > -4 &&
+          lvx - lvr < 364 &&
+          lvy + lvr > -4 &&
+          lvy - lvr < 164
+        ) {
+          entry.rimCircle.setAttribute("cx", lvx.toFixed(1));
+          entry.rimCircle.setAttribute("cy", lvy.toFixed(1));
+          entry.rimCircle.setAttribute("r", (lvr * 0.92).toFixed(1));
+          entry.rimCircle.style.opacity = Math.min(0.85, lead.r / 38).toFixed(2);
+        } else {
+          entry.rimCircle.style.opacity = "0";
+        }
+      }
+
+      if (entry.secretLayer) {
+        entry.secretLayer.classList.toggle("is-liquid-active", cardHasOverlap);
+      }
+
+      entry.wasActive = cardHasOverlap;
+      if (cardHasOverlap) anyCardActive = true;
+    }
+
+    if (anyCardActive || wakeAlive) {
       cartLiquidRaf = requestAnimationFrame(stepCartLiquid);
     }
   }
 
   function handleCartPointerMove(e) {
-    if (!activeArtWrap) return;
-    const rect = activeArtWrap.getBoundingClientRect();
-    const inside =
-      e.clientX >= rect.left &&
-      e.clientX <= rect.right &&
-      e.clientY >= rect.top &&
-      e.clientY <= rect.bottom;
+    const x = e.clientX;
+    const y = e.clientY;
 
-    if (!inside) {
-      cartLiquidHovering = false;
-      return;
-    }
-
-    const vx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 360;
-    const vy = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 160;
-
-    if (!cartLiquidHovering || cartTrail[0].r < 2) {
-      cartTrail[0].x = vx;
-      cartTrail[0].y = vy;
+    if (!cartPointerInside || cartTrail[0].r < 2) {
+      cartTrail[0].x = x;
+      cartTrail[0].y = y;
       cartTrail[0].r = Math.max(cartTrail[0].r, 18);
+      lastCartMoveX = x;
+      lastCartMoveY = y;
     }
 
-    cartLiquidHovering = true;
-    cartHoverX = vx;
-    cartHoverY = vy;
+    const dx = x - lastCartMoveX;
+    const dy = y - lastCartMoveY;
+    const dist = Math.hypot(dx, dy);
 
-    const b = cartTrail[cartTrailHead];
-    cartTrailHead = cartTrailHead >= CART_BLOBS - 1 ? 1 : cartTrailHead + 1;
-    b.x = vx;
-    b.y = vy;
-    b.targetR = 44;
-    b.r = Math.max(b.r, 16);
+    // Bridge fast swipes with intermediate blobs so the liquid trail carries smoothly across cards
+    if (dist > 26) {
+      const steps = Math.min(3, Math.floor(dist / 24));
+      for (let s = 1; s < steps; s++) {
+        const ratio = s / steps;
+        emitCartWakeBlob(lastCartMoveX + dx * ratio, lastCartMoveY + dy * ratio, 36);
+      }
+    }
+
+    cartPointerInside = true;
+    cartPointerX = x;
+    cartPointerY = y;
+    lastCartMoveX = x;
+    lastCartMoveY = y;
+
+    emitCartWakeBlob(x, y, 39);
 
     if (!cartLiquidRaf) {
       cartLiquidRaf = requestAnimationFrame(stepCartLiquid);
@@ -300,31 +369,89 @@
   function moveAgent(agentEl, x, y, show = true, tap = false) {
     if (!agentEl) return;
     agentEl.classList.toggle("is-live", show);
-    agentEl.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+    // Offset by (-3, -2) so the SVG pointer tip aligns cleanly with (x, y)
+    agentEl.style.transform = `translate3d(${Math.round(x - 3)}px, ${Math.round(y - 2)}px, 0)`;
     if (tap) {
       agentEl.classList.add("is-tapping");
       schedule(120, () => agentEl.classList.remove("is-tapping"));
     }
   }
 
-  function flashMarquee(el) {
-    if (!el || !agentMarquee || !agentMarqueeDim) return;
+  function getRestingRect(el) {
+    if (!el) return null;
+    const cached = buildRects.get(el);
+    if (cached && cached.width > 0 && cached.height > 0) {
+      return {
+        left: cached.left - window.scrollX,
+        top: cached.top - window.scrollY,
+        width: cached.width,
+        height: cached.height,
+        radius: cached.radius,
+      };
+    }
     const r = el.getBoundingClientRect();
-    if (r.width <= 0 || r.height <= 0) return;
-    agentMarquee.style.transform = `translate3d(${Math.round(r.left - 4)}px, ${Math.round(r.top - 4)}px, 0)`;
-    agentMarquee.style.width = `${Math.round(r.width + 8)}px`;
-    agentMarquee.style.height = `${Math.round(r.height + 8)}px`;
-    agentMarqueeDim.textContent = `${Math.round(r.width)}×${Math.round(r.height)}px`;
+    return {
+      left: r.left,
+      top: r.top,
+      width: r.width,
+      height: r.height,
+      radius: 14,
+    };
+  }
+
+  function snapshotBuildRects() {
+    buildRects = new WeakMap();
+    const targets = document.querySelectorAll(".b-item, .b-sub, .cartridge, .keycap-pill, .scrubber-dot");
+
+    // Keep body.is-building active (opacity: 0) while disabling transitions and build transforms
+    // so every element is measured at its exact resting geometry with zero visible flash!
+    document.body.classList.add("is-building", "is-measuring");
+    targets.forEach((el) => {
+      el.classList.remove("is-built-el", "is-just-stamped");
+      const shell = el.classList.contains("cartridge") ? el.querySelector(".cart-shell") : null;
+      if (shell) shell.classList.remove("is-just-stamped");
+    });
+
+    // Force synchronous layout with transform: none so every rect is pixel-exact
+    void document.body.offsetWidth;
+
+    targets.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      const styleTarget = el.classList.contains("cartridge") ? el.querySelector(".cart-shell") || el : el;
+      const rawRadius = parseFloat(getComputedStyle(styleTarget).borderRadius) || 10;
+      const clampedRadius = Math.min(rawRadius, Math.min(r.width, r.height) / 2);
+      buildRects.set(el, {
+        left: r.left + window.scrollX,
+        top: r.top + window.scrollY,
+        width: r.width,
+        height: r.height,
+        radius: Math.round(clampedRadius + 4),
+      });
+    });
+
+    // Remove transform: none while keeping transition: none long enough to snap into hidden pre-build state
+    document.body.classList.remove("is-measuring");
+  }
+
+  function flashMarquee(rect) {
+    if (!rect || !agentMarquee || !agentMarqueeDim) return;
+    if (rect.width <= 0 || rect.height <= 0) return;
+    agentMarquee.style.transform = `translate3d(${Math.round(rect.left - 4)}px, ${Math.round(rect.top - 4)}px, 0)`;
+    agentMarquee.style.width = `${Math.round(rect.width + 8)}px`;
+    agentMarquee.style.height = `${Math.round(rect.height + 8)}px`;
+    agentMarquee.style.borderRadius = `${rect.radius || 14}px`;
+    agentMarqueeDim.textContent = `${Math.round(rect.width)}×${Math.round(rect.height)}px`;
     agentMarquee.classList.add("is-visible");
   }
 
   function stampElement(el, agentEl, soundType = "pop", showMarquee = true) {
     if (!el) return;
-    const r = el.getBoundingClientRect();
-    if (agentEl && r.width > 0) {
+    const r = getRestingRect(el);
+    if (agentEl && r && r.width > 0) {
       moveAgent(agentEl, r.left + r.width * 0.55, r.top + r.height * 0.5, true, true);
     }
-    if (showMarquee) flashMarquee(el);
+    if (showMarquee && r) flashMarquee(r);
     el.classList.add("is-built-el");
     const animTarget = el.classList.contains("cartridge") ? el.querySelector(".cart-shell") : el;
     if (animTarget) {
@@ -338,7 +465,7 @@
   function finishBuildImmediately() {
     clearBuildTimers();
     isBuilding = false;
-    document.body.classList.remove("is-building");
+    document.body.classList.remove("is-building", "is-measuring");
     document
       .querySelectorAll(".b-item, .b-sub, .cartridge, .keycap-pill, .scrubber-dot")
       .forEach((el) => el.classList.add("is-built-el"));
@@ -356,11 +483,9 @@
       return;
     }
 
+    // Measure exact final resting rects while elements stay hidden (zero pre-build flash)
     isBuilding = true;
-    document.body.classList.add("is-building");
-    document
-      .querySelectorAll(".b-item, .b-sub, .cartridge, .keycap-pill, .scrubber-dot")
-      .forEach((el) => el.classList.remove("is-built-el", "is-just-stamped"));
+    snapshotBuildRects();
 
     if (buildHud) buildHud.classList.add("is-visible");
     if (buildHudText) buildHudText.textContent = "[1/6] GRID.BOT — MOUNTING HEADER & FILTERS";
@@ -465,8 +590,8 @@
     schedule(t, () => {
       stampElement(spinRandomBtn, agentArt, "pop", true);
       if (liquid) {
-        const r = spinRandomBtn.getBoundingClientRect();
-        liquid.burstConfetti(r.left + r.width * 0.5, r.top, ["#FACC15", "#EC4899", "#38BDF8", "#10B981"]);
+        const r = getRestingRect(spinRandomBtn);
+        if (r) liquid.burstConfetti(r.left + r.width * 0.5, r.top, ["#FACC15", "#EC4899", "#38BDF8", "#10B981"]);
       }
     });
     t += 120;
@@ -523,6 +648,8 @@
      -------------------------------------------------------------------------- */
   function buildCartridges() {
     if (!turntableRing || !scrubberStrip) return;
+    clearAllCartLiquid();
+    cartLiquidEntries = [];
     filteredGames = allGames.filter((g) => matchesFilter(g, activeFilter));
 
     turntableRing.innerHTML = "";
@@ -621,6 +748,15 @@
       return card;
     });
 
+    cartLiquidEntries = cardEls.map((card) => {
+      const artWrap = card.querySelector(".cart-art-wrap");
+      const secretLayer = artWrap ? artWrap.querySelector(".cart-art-secret") : null;
+      const maskGroup = artWrap ? artWrap.querySelector(".cart-liquid-mask-group") : null;
+      const rimCircle = artWrap ? artWrap.querySelector(".cart-liquid-rim") : null;
+      const circles = maskGroup ? Array.from(maskGroup.querySelectorAll("circle")) : [];
+      return { card, artWrap, secretLayer, rimCircle, circles, wasActive: false };
+    });
+
     if (carousel) {
       carousel.setItems(filteredGames, cardEls, 0);
     }
@@ -637,12 +773,6 @@
 
     if (liquid) {
       liquid.setTheme(primary, secondary, isRouletteLand);
-    }
-
-    // Bind real-time liquid mask to the newly focused cartridge
-    if (turntableRing) {
-      const cards = turntableRing.querySelectorAll(".cartridge");
-      if (cards[idx]) attachCartridgeLiquid(cards[idx]);
     }
 
     // Update active scrubber pill
@@ -869,10 +999,12 @@
   function bindEvents() {
     window.addEventListener("pointermove", handleCartPointerMove, { passive: true });
     document.addEventListener("pointerleave", () => {
-      cartLiquidHovering = false;
+      cartPointerInside = false;
+      if (!cartLiquidRaf) cartLiquidRaf = requestAnimationFrame(stepCartLiquid);
     }, { passive: true });
     window.addEventListener("blur", () => {
-      cartLiquidHovering = false;
+      cartPointerInside = false;
+      if (!cartLiquidRaf) cartLiquidRaf = requestAnimationFrame(stepCartLiquid);
     }, { passive: true });
 
     if (skipBuildBtn) {
@@ -902,14 +1034,24 @@
 
     if (turntableRing) {
       turntableRing.addEventListener("click", (e) => {
+        const card = e.target.closest(".cartridge");
+        const isFrontCard = !!(card && card.classList.contains("is-front"));
         const infoBtn = e.target.closest("[data-inspect-id]");
         if (infoBtn) {
+          if (!isFrontCard) {
+            e.preventDefault();
+            return;
+          }
           const g = allGames.find((x) => x.id === infoBtn.dataset.inspectId);
           if (g) openSpecModal(g);
           return;
         }
         const playLink = e.target.closest("[data-launch-id]");
         if (playLink) {
+          if (!isFrontCard) {
+            e.preventDefault();
+            return;
+          }
           if (audio) audio.launch();
           if (liquid) {
             const rect = playLink.getBoundingClientRect();
@@ -1136,9 +1278,27 @@
       });
     }
 
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    isBuilding = !reduced;
+    if (reduced) {
+      document.body.classList.remove("is-building");
+    } else {
+      document.body.classList.add("is-building");
+    }
+
     buildCartridges();
     bindEvents();
-    runAgenticBuild();
+
+    if (reduced) {
+      finishBuildImmediately();
+    } else if (document.fonts && document.fonts.ready) {
+      // Wait briefly for webfonts while elements remain hidden (body.is-building set from initial HTML)
+      Promise.race([document.fonts.ready, new Promise((res) => setTimeout(res, 220))]).then(() => {
+        runAgenticBuild();
+      });
+    } else {
+      runAgenticBuild();
+    }
   }
 
   if (document.readyState === "loading") {

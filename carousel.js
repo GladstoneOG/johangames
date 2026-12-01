@@ -105,7 +105,20 @@
       const zIndex = Math.round((maxVisible + 1 - absD) * 100);
       const isFront = i === activeWrapped && absD < 0.32;
 
-      el.classList.toggle("is-front", isFront);
+      const frontFlag = isFront ? "1" : "0";
+      if (el.dataset.frontState !== frontFlag) {
+        el.dataset.frontState = frontFlag;
+        el.classList.toggle("is-front", isFront);
+        el.querySelectorAll(".cart-info-btn, .cart-play-btn").forEach((ctrl) => {
+          if (isFront) {
+            ctrl.removeAttribute("tabindex");
+            ctrl.removeAttribute("aria-disabled");
+          } else {
+            ctrl.setAttribute("tabindex", "-1");
+            ctrl.setAttribute("aria-disabled", "true");
+          }
+        });
+      }
       el.style.zIndex = String(zIndex);
       el.style.opacity = opacity.toFixed(3);
       el.style.filter = blurPx > 0.08 ? `blur(${blurPx.toFixed(2)}px)` : "none";
