@@ -21,6 +21,8 @@
   // DOM Elements
   const liquidCanvas = document.getElementById("liquidCanvas");
   const confettiCanvas = document.getElementById("confettiCanvas");
+  const xrayOverlay = document.getElementById("xrayOverlay");
+  const xrayBlobGroup = document.getElementById("xrayBlobGroup");
 
   const agentGrid = document.getElementById("agentGrid");
   const agentArt = document.getElementById("agentArt");
@@ -98,7 +100,9 @@
   let lastCartMoveX = -9999;
   let lastCartMoveY = -9999;
   let cartLiquidEntries = [];
+  let xrayCircles = [];
   let cartLiquidRaf = null;
+  let isReducedMotion = false;
 
   function escapeHtml(str) {
     return String(str ?? "")
@@ -159,13 +163,38 @@
   }
 
   /* --------------------------------------------------------------------------
-     UNIFIED SCREEN-SPACE GOOEY LIQUID CURSOR REVEAL ACROSS ALL CARTRIDGES
-     (Seamlessly bridges across adjacent cards and persists while stationary)
+     UNIFIED SCREEN-SPACE GOOEY LIQUID X-RAY ACROSS ALL ELEMENTS & CARTRIDGES
+     (Inverts buttons, fonts, lines, boxes + reveals cartridge blueprints seamlessly)
      -------------------------------------------------------------------------- */
+  function initXrayOverlay() {
+    if (!xrayOverlay || !xrayBlobGroup) return;
+    xrayBlobGroup.innerHTML = "";
+    xrayCircles = [];
+    for (let i = 0; i < CART_BLOBS; i++) {
+      const c = document.createElementNS(SVG_NS, "circle");
+      c.setAttribute("cx", "0");
+      c.setAttribute("cy", "0");
+      c.setAttribute("r", "0");
+      c.setAttribute("fill", "#FFFFFF");
+      c.style.display = "none";
+      xrayBlobGroup.appendChild(c);
+      xrayCircles.push(c);
+    }
+    syncXrayViewBox();
+  }
+
+  function syncXrayViewBox() {
+    if (!xrayOverlay) return;
+    const w = Math.max(1, window.innerWidth);
+    const h = Math.max(1, window.innerHeight);
+    xrayOverlay.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  }
+
   function clearCardLiquidEntry(entry) {
     if (!entry) return;
     for (let i = 0; i < entry.circles.length; i++) {
       entry.circles[i].setAttribute("r", "0");
+      entry.circles[i].style.display = "none";
     }
     if (entry.rimCircle) entry.rimCircle.style.opacity = "0";
     if (entry.secretLayer) entry.secretLayer.classList.remove("is-liquid-active");
@@ -191,6 +220,7 @@
 
   function stepCartLiquid(now) {
     cartLiquidRaf = null;
+    if (document.hidden || isReducedMotion) return;
     const t = now || performance.now();
 
     let wakeAlive = false;
@@ -222,6 +252,18 @@
           b.r *= 0.84;
         }
         if (b.r > 0.8) wakeAlive = true;
+      }
+
+      if (xrayCircles[i]) {
+        if (b.r > 0.8) {
+          xrayCircles[i].style.display = "";
+          xrayCircles[i].setAttribute("cx", b.x.toFixed(1));
+          xrayCircles[i].setAttribute("cy", b.y.toFixed(1));
+          xrayCircles[i].setAttribute("r", b.r.toFixed(1));
+        } else {
+          xrayCircles[i].setAttribute("r", "0");
+          xrayCircles[i].style.display = "none";
+        }
       }
 
       if (b.r > 0.8) {
@@ -256,9 +298,13 @@
         continue;
       }
 
-      const sx = 360 / rect.width;
-      const sy = 160 / rect.height;
-      const sAvg = (sx + sy) * 0.5;
+      const secretEl = entry.secretLayer || entry.artWrap;
+      const secretRect = secretEl.getBoundingClientRect();
+      const localW = secretEl.offsetWidth || secretRect.width;
+      const localH = secretEl.offsetHeight || secretRect.height;
+      const msx = localW / Math.max(1, secretRect.width);
+      const msy = localH / Math.max(1, secretRect.height);
+      const msAvg = (msx + msy) * 0.5;
       let cardHasOverlap = false;
 
       for (let i = 0; i < entry.circles.length && i < cartTrail.length; i++) {
@@ -266,23 +312,29 @@
         const c = entry.circles[i];
         if (b.r <= 0.8) {
           c.setAttribute("r", "0");
+          c.style.display = "none";
           continue;
         }
-        const vx = (b.x - rect.left) * sx;
-        const vy = (b.y - rect.top) * sy;
-        const vr = b.r * sAvg;
+        const mx = (b.x - secretRect.left) * msx;
+        const my = (b.y - secretRect.top) * msy;
+        const mr = b.r * msAvg;
 
-        if (vx + vr > -14 && vx - vr < 374 && vy + vr > -14 && vy - vr < 174) {
-          c.setAttribute("cx", vx.toFixed(1));
-          c.setAttribute("cy", vy.toFixed(1));
-          c.setAttribute("r", vr.toFixed(1));
-          if (vr > 1.2) cardHasOverlap = true;
+        if (mx + mr > -14 && mx - mr < localW + 14 && my + mr > -14 && my - mr < localH + 14) {
+          c.style.display = "";
+          c.setAttribute("cx", mx.toFixed(1));
+          c.setAttribute("cy", my.toFixed(1));
+          c.setAttribute("r", mr.toFixed(1));
+          if (mr > 1.2) cardHasOverlap = true;
         } else {
           c.setAttribute("r", "0");
+          c.style.display = "none";
         }
       }
 
       if (entry.rimCircle) {
+        const sx = 360 / rect.width;
+        const sy = 160 / rect.height;
+        const sAvg = (sx + sy) * 0.5;
         const lead = cartTrail[0];
         const lvx = (lead.x - rect.left) * sx;
         const lvy = (lead.y - rect.top) * sy;
@@ -311,12 +363,13 @@
       if (cardHasOverlap) anyCardActive = true;
     }
 
-    if (anyCardActive || wakeAlive) {
+    if (cartPointerInside || anyCardActive || wakeAlive || hasVisibleBlob) {
       cartLiquidRaf = requestAnimationFrame(stepCartLiquid);
     }
   }
 
   function handleCartPointerMove(e) {
+    if (isReducedMotion) return;
     const x = e.clientX;
     const y = e.clientY;
 
@@ -694,7 +747,7 @@
           <svg class="cart-liquid-overlay" viewBox="0 0 360 160" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <mask id="${maskId}">
-                <rect width="360" height="160" fill="black" />
+                <rect width="100%" height="100%" fill="black" />
                 <g class="cart-liquid-mask-group" filter="url(#liquidGoo)">
                   ${maskCirclesMarkup}
                 </g>
@@ -998,6 +1051,12 @@
      -------------------------------------------------------------------------- */
   function bindEvents() {
     window.addEventListener("pointermove", handleCartPointerMove, { passive: true });
+    window.addEventListener("resize", syncXrayViewBox, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && cartPointerInside && !cartLiquidRaf) {
+        cartLiquidRaf = requestAnimationFrame(stepCartLiquid);
+      }
+    });
     document.addEventListener("pointerleave", () => {
       cartPointerInside = false;
       if (!cartLiquidRaf) cartLiquidRaf = requestAnimationFrame(stepCartLiquid);
@@ -1279,6 +1338,8 @@
     }
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    isReducedMotion = reduced;
+    initXrayOverlay();
     isBuilding = !reduced;
     if (reduced) {
       document.body.classList.remove("is-building");

@@ -42,6 +42,8 @@
   let lastDragX = 0;
   let lastDragTime = 0;
   let dragMovedPx = 0;
+  let activePointerId = null;
+  let pointerCaptured = false;
 
   let isRoulette = false;
   let rouletteEndCallback = null;
@@ -225,10 +227,9 @@
     dragStartPos = pos;
     lastDragTime = performance.now();
     dragMovedPx = 0;
+    activePointerId = e.pointerId;
+    pointerCaptured = false;
     stageEl.classList.add("is-dragging");
-    if (stageEl.setPointerCapture) {
-      try { stageEl.setPointerCapture(e.pointerId); } catch (_) {}
-    }
     wake();
   }
 
@@ -246,6 +247,14 @@
     if (!isDragging) return;
     const dx = e.clientX - dragStartX;
     dragMovedPx = Math.max(dragMovedPx, Math.abs(dx));
+
+    // Only capture pointer once a real drag begins so clicks on side cards fire cleanly
+    if (!pointerCaptured && dragMovedPx > 4 && stageEl.setPointerCapture && activePointerId !== null) {
+      try {
+        stageEl.setPointerCapture(activePointerId);
+        pointerCaptured = true;
+      } catch (_) {}
+    }
 
     const sensitivity = window.innerWidth < 640 ? 230 : 320;
     pos = dragStartPos - dx / sensitivity;
@@ -266,9 +275,11 @@
     stageEl.classList.remove("is-dragging");
     springVel = Math.max(-10, Math.min(10, springVel * 0.42));
     targetPos = Math.round(pos + springVel * 0.16);
-    if (stageEl.releasePointerCapture) {
+    if (pointerCaptured && stageEl.releasePointerCapture) {
       try { stageEl.releasePointerCapture(e.pointerId); } catch (_) {}
     }
+    pointerCaptured = false;
+    activePointerId = null;
     wake();
   }
 
