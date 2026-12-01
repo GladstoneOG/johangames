@@ -1,264 +1,719 @@
 /**
  * ============================================================================
- * GLADSTONEOG // WEBGL2 LIQUID CURSOR REVEAL & CONFETTI ENGINE
+ * GLADSTONEOG // TOYBOX BACKDROP, GAMING SYMBOL PHYSICS POOL & CONFETTI ENGINE
  * ============================================================================
- * - Full-viewport raw WebGL2 fragment shader (zero external libraries)
- * - Smooth metaball liquid cursor trail that melts away the sunlit cream
- *   paper layer to reveal the active game's vibrant color-field & halftone
- *   pattern with glossy specular liquid rims
- * - Automatic Canvas 2D fallback if WebGL is unavailable
- * - Auto-sleeps when pointer & color transitions settle (near-0% idle GPU)
+ * - Clean sunlit cream paper backdrop with active-game ambient corner auras
+ *   and warm dot-grid (no competing background liquid cursor blob!)
+ * - Classic gaming symbols (PlayStation △ ○ ✕ □, Die, Star, Wheel, Basketball,
+ *   Soccer Ball, Retro D-Pad) gradually rain from off-screen above after the
+ *   agentic build finishes
+ * - Pools at the bottom with 30%-height side walls, slow bottom-corner side
+ *   draining, and side overflow when piled high
+ * - Cursor acts as a solid circular bumper that pushes, parts, and flicks toys
+ * - Particles ALWAYS spawn and despawn 100% off-screen
  * ============================================================================
  */
 
 (function () {
-  const MAX_BLOBS = 12;
-
-  function hexToRgb01(hex) {
-    const clean = String(hex || "#FF5A00").replace("#", "");
+  function hexToRgb(hex) {
+    const clean = String(hex || "#E11D48").replace("#", "");
     const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean;
     const n = parseInt(full, 16);
-    if (Number.isNaN(n)) return [1.0, 0.35, 0.0];
-    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+    if (Number.isNaN(n)) return [225, 29, 72];
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   }
 
-  const VERT_SRC = `
-    attribute vec2 aPos;
-    varying vec2 vUv;
-    void main() {
-      vUv = aPos * 0.5 + 0.5;
-      gl_Position = vec4(aPos, 0.0, 1.0);
-    }
-  `;
+  /* --------------------------------------------------------------------------
+     CRISP VECTOR GAMING SYMBOL SPRITE GENERATOR (Pre-rendered at HiDPI)
+     -------------------------------------------------------------------------- */
+  const INK = "#1B1917";
+  const SPRITE_SIZE = 96; // 96x96 offscreen canvas for crisp ~20-26px radius rendering
 
-  const FRAG_SRC = `
-    precision mediump float;
-    varying vec2 vUv;
+  function createSprite(drawFn) {
+    const c = document.createElement("canvas");
+    c.width = SPRITE_SIZE;
+    c.height = SPRITE_SIZE;
+    const g = c.getContext("2d");
+    g.save();
+    g.translate(SPRITE_SIZE * 0.5, SPRITE_SIZE * 0.5);
+    g.lineJoin = "round";
+    g.lineCap = "round";
+    drawFn(g, SPRITE_SIZE * 0.42);
+    g.restore();
+    return c;
+  }
 
-    uniform vec2 uRes;
-    uniform float uTime;
-    uniform vec3 uPrimary;
-    uniform vec3 uSecondary;
-    uniform vec4 uBlobs[${MAX_BLOBS}]; // xy in normalized [0..1] (y bottom-up), z=radius, w=energy
-    uniform vec4 uRipple;              // xy center, z radius, w strength
+  function buildGamingSprites() {
+    return [
+      // 0: PlayStation Triangle (△)
+      createSprite((g, R) => {
+        const drawTri = (rad) => {
+          g.beginPath();
+          for (let i = 0; i < 3; i++) {
+            const a = -Math.PI / 2 + (i * Math.PI * 2) / 3;
+            const px = Math.cos(a) * rad;
+            const py = Math.sin(a) * rad + rad * 0.12;
+            if (i === 0) g.moveTo(px, py);
+            else g.lineTo(px, py);
+          }
+          g.closePath();
+        };
+        g.fillStyle = "#A7F3D0";
+        g.strokeStyle = INK;
+        g.lineWidth = 5;
+        g.beginPath();
+        g.arc(0, 0, R, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
 
-    // Smooth polynomial minimum for organic metaball blending
-    float metaballField(vec2 p, float aspect) {
-      float field = 0.0;
-      for (int i = 0; i < ${MAX_BLOBS}; i++) {
-        vec4 b = uBlobs[i];
-        if (b.w > 0.002) {
-          vec2 d = p - b.xy;
-          d.x *= aspect;
-          float r = max(0.001, b.z);
-          float dist2 = dot(d, d) + 0.00045;
-          field += (r * r * b.w) / dist2;
+        drawTri(R * 0.62);
+        g.strokeStyle = "#059669";
+        g.lineWidth = 9;
+        g.stroke();
+        g.strokeStyle = INK;
+        g.lineWidth = 2.6;
+        g.stroke();
+      }),
+
+      // 1: PlayStation Circle (○)
+      createSprite((g, R) => {
+        g.fillStyle = "#FFE4E6";
+        g.strokeStyle = INK;
+        g.lineWidth = 5;
+        g.beginPath();
+        g.arc(0, 0, R, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+
+        g.beginPath();
+        g.arc(0, 0, R * 0.52, 0, Math.PI * 2);
+        g.strokeStyle = "#E11D48";
+        g.lineWidth = 9.5;
+        g.stroke();
+        g.strokeStyle = INK;
+        g.lineWidth = 2.6;
+        g.stroke();
+      }),
+
+      // 2: PlayStation Cross (✕)
+      createSprite((g, R) => {
+        g.fillStyle = "#E0F2FE";
+        g.strokeStyle = INK;
+        g.lineWidth = 5;
+        g.beginPath();
+        g.arc(0, 0, R, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+
+        const d = R * 0.46;
+        g.beginPath();
+        g.moveTo(-d, -d);
+        g.lineTo(d, d);
+        g.moveTo(d, -d);
+        g.lineTo(-d, d);
+        g.strokeStyle = "#0284C7";
+        g.lineWidth = 10;
+        g.stroke();
+        g.strokeStyle = INK;
+        g.lineWidth = 2.6;
+        g.stroke();
+      }),
+
+      // 3: PlayStation Square (□)
+      createSprite((g, R) => {
+        g.fillStyle = "#FCE7F3";
+        g.strokeStyle = INK;
+        g.lineWidth = 5;
+        g.beginPath();
+        g.arc(0, 0, R, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+
+        const s = R * 0.48;
+        g.beginPath();
+        g.rect(-s, -s, s * 2, s * 2);
+        g.strokeStyle = "#EC4899";
+        g.lineWidth = 9;
+        g.stroke();
+        g.strokeStyle = INK;
+        g.lineWidth = 2.6;
+        g.stroke();
+      }),
+
+      // 4: 6-Sided Die
+      createSprite((g, R) => {
+        const s = R * 0.84;
+        const rad = 11;
+        g.beginPath();
+        g.moveTo(-s + rad, -s);
+        g.lineTo(s - rad, -s);
+        g.quadraticCurveTo(s, -s, s, -s + rad);
+        g.lineTo(s, s - rad);
+        g.quadraticCurveTo(s, s, s - rad, s);
+        g.lineTo(-s + rad, s);
+        g.quadraticCurveTo(-s, s, -s, s - rad);
+        g.lineTo(-s, -s + rad);
+        g.quadraticCurveTo(-s, -s, -s + rad, -s);
+        g.closePath();
+        g.fillStyle = "#FFFDF9";
+        g.fill();
+        g.strokeStyle = INK;
+        g.lineWidth = 5;
+        g.stroke();
+
+        const p = s * 0.46;
+        const pips = [
+          [-p, -p, INK],
+          [p, -p, INK],
+          [0, 0, "#E11D48"],
+          [-p, p, INK],
+          [p, p, INK],
+        ];
+        pips.forEach(([px, py, col]) => {
+          g.beginPath();
+          g.arc(px, py, 5.2, 0, Math.PI * 2);
+          g.fillStyle = col;
+          g.fill();
+        });
+      }),
+
+      // 5: Arcade Star (★)
+      createSprite((g, R) => {
+        g.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const rad = i % 2 === 0 ? R * 1.02 : R * 0.48;
+          const a = -Math.PI / 2 + (i * Math.PI) / 5;
+          const px = Math.cos(a) * rad;
+          const py = Math.sin(a) * rad;
+          if (i === 0) g.moveTo(px, py);
+          else g.lineTo(px, py);
         }
-      }
-      return field;
-    }
+        g.closePath();
+        g.fillStyle = "#FACC15";
+        g.fill();
+        g.strokeStyle = INK;
+        g.lineWidth = 5;
+        g.stroke();
 
-    void main() {
-      vec2 uv = vUv;
-      float aspect = uRes.x / max(1.0, uRes.y);
-      vec2 p = uv;
+        // Cute eyes
+        g.fillStyle = INK;
+        g.beginPath();
+        g.arc(-6, -2, 3, 0, Math.PI * 2);
+        g.arc(6, -2, 3, 0, Math.PI * 2);
+        g.fill();
+      }),
 
-      // Base warm sunlit cream paper canvas (#FAF6EE)
-      vec3 cream = vec3(0.980, 0.965, 0.933);
-      vec3 warmTint = mix(uPrimary, uSecondary, uv.x * 0.65 + 0.2);
+      // 6: Kart / Racing Wheel
+      createSprite((g, R) => {
+        g.beginPath();
+        g.arc(0, 0, R, 0, Math.PI * 2);
+        g.fillStyle = "#334155";
+        g.fill();
+        g.strokeStyle = INK;
+        g.lineWidth = 5;
+        g.stroke();
 
-      // Soft ambient corner aura (gentle, whimsical toybox glow)
-      vec2 c1 = vec2(0.16 + sin(uTime * 0.35) * 0.04, 0.78 + cos(uTime * 0.28) * 0.04);
-      vec2 c2 = vec2(0.84 + cos(uTime * 0.31) * 0.04, 0.24 + sin(uTime * 0.37) * 0.04);
-      vec2 dc1 = (p - c1) * vec2(aspect, 1.0);
-      vec2 dc2 = (p - c2) * vec2(aspect, 1.0);
-      float aura1 = exp(-dot(dc1, dc1) * 3.2);
-      float aura2 = exp(-dot(dc2, dc2) * 3.0);
+        g.beginPath();
+        g.arc(0, 0, R * 0.62, 0, Math.PI * 2);
+        g.fillStyle = "#FDBA74";
+        g.fill();
+        g.strokeStyle = INK;
+        g.lineWidth = 3.5;
+        g.stroke();
 
-      vec3 paper = cream;
-      paper = mix(paper, mix(cream, uPrimary, 0.16), aura1);
-      paper = mix(paper, mix(cream, uSecondary, 0.15), aura2);
+        // 5 spokes
+        g.strokeStyle = INK;
+        g.lineWidth = 4;
+        for (let i = 0; i < 5; i++) {
+          const a = (i * Math.PI * 2) / 5;
+          g.beginPath();
+          g.moveTo(0, 0);
+          g.lineTo(Math.cos(a) * R * 0.58, Math.sin(a) * R * 0.58);
+          g.stroke();
+        }
 
-      // Delicate warm dot-grid on the paper layer
-      vec2 gridCoord = fract(gl_FragCoord.xy / 28.0) - 0.5;
-      float dotMask = 1.0 - smoothstep(0.055, 0.09, length(gridCoord));
-      paper = mix(paper, vec3(0.78, 0.74, 0.67), dotMask * 0.32);
+        g.beginPath();
+        g.arc(0, 0, R * 0.22, 0, Math.PI * 2);
+        g.fillStyle = "#FACC15";
+        g.fill();
+        g.strokeStyle = INK;
+        g.lineWidth = 3;
+        g.stroke();
+      }),
 
-      // Liquid reveal world underneath (vibrant swirl + pop halftone dots)
-      float wave = sin(uv.x * 9.0 + uTime * 1.4) * cos(uv.y * 8.0 - uTime * 1.1);
-      vec3 revealCol = mix(uPrimary, uSecondary, clamp(uv.x * 0.7 + uv.y * 0.4 + wave * 0.22, 0.0, 1.0));
-      revealCol = mix(revealCol, vec3(1.0, 0.96, 0.85), 0.14 + 0.08 * sin(uTime * 2.0 + uv.y * 10.0));
+      // 7: Basketball
+      createSprite((g, R) => {
+        g.beginPath();
+        g.arc(0, 0, R, 0, Math.PI * 2);
+        g.fillStyle = "#FB923C";
+        g.fill();
+        g.save();
+        g.clip();
+        g.strokeStyle = INK;
+        g.lineWidth = 3.8;
+        g.beginPath();
+        g.moveTo(-R, 0);
+        g.lineTo(R, 0);
+        g.moveTo(0, -R);
+        g.lineTo(0, R);
+        g.stroke();
+        g.beginPath();
+        g.arc(-R * 0.88, 0, R * 0.78, -Math.PI / 2, Math.PI / 2);
+        g.stroke();
+        g.beginPath();
+        g.arc(R * 0.88, 0, R * 0.78, Math.PI / 2, (Math.PI * 3) / 2);
+        g.stroke();
+        g.restore();
 
-      vec2 popCell = fract(gl_FragCoord.xy / 14.0) - 0.5;
-      float popDot = 1.0 - smoothstep(0.16, 0.24, length(popCell));
-      revealCol = mix(revealCol, vec3(1.0), popDot * 0.22);
+        g.beginPath();
+        g.arc(0, 0, R, 0, Math.PI * 2);
+        g.strokeStyle = INK;
+        g.lineWidth = 5;
+        g.stroke();
+      }),
 
-      // Cursor metaball field + outward theme-change liquid ripple
-      float field = metaballField(p, aspect);
+      // 8: Soccer Ball
+      createSprite((g, R) => {
+        g.beginPath();
+        g.arc(0, 0, R, 0, Math.PI * 2);
+        g.fillStyle = "#FFFDF9";
+        g.fill();
 
-      if (uRipple.w > 0.005) {
-        vec2 dr = (p - uRipple.xy) * vec2(aspect, 1.0);
-        float dist = length(dr);
-        float ring = exp(-pow((dist - uRipple.z) * 14.0, 2.0)) * uRipple.w;
-        field += ring * 1.35;
-      }
+        g.save();
+        g.clip();
+        // Center pentagon
+        g.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+          const px = Math.cos(a) * R * 0.4;
+          const py = Math.sin(a) * R * 0.4;
+          if (i === 0) g.moveTo(px, py);
+          else g.lineTo(px, py);
+        }
+        g.closePath();
+        g.fillStyle = "#1E293B";
+        g.fill();
 
-      // Crisp organic liquid threshold + glossy rim specular
-      float mask = smoothstep(0.88, 1.08, field);
-      float rim = smoothstep(0.72, 0.96, field) - smoothstep(0.96, 1.24, field);
+        // Spoke lines + outer patches
+        g.strokeStyle = INK;
+        g.lineWidth = 3.2;
+        for (let i = 0; i < 5; i++) {
+          const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+          g.beginPath();
+          g.moveTo(Math.cos(a) * R * 0.38, Math.sin(a) * R * 0.38);
+          g.lineTo(Math.cos(a) * R * 0.88, Math.sin(a) * R * 0.88);
+          g.stroke();
 
-      vec3 col = mix(paper, revealCol, mask * 0.88);
-      // Glossy toy-like specular highlight on the liquid meniscus
-      col = mix(col, vec3(1.0, 1.0, 1.0), clamp(rim * 0.55, 0.0, 0.55));
-      col = mix(col, warmTint, clamp(rim * 0.22, 0.0, 0.22));
+          g.beginPath();
+          g.arc(Math.cos(a) * R * 1.06, Math.sin(a) * R * 1.06, R * 0.3, 0, Math.PI * 2);
+          g.fillStyle = "#1E293B";
+          g.fill();
+        }
+        g.restore();
 
-      gl_FragColor = vec4(col, 1.0);
-    }
-  `;
+        g.beginPath();
+        g.arc(0, 0, R, 0, Math.PI * 2);
+        g.strokeStyle = INK;
+        g.lineWidth = 5;
+        g.stroke();
+      }),
 
+      // 9: Retro D-Pad (+)
+      createSprite((g, R) => {
+        const w = R * 0.36;
+        const l = R * 0.92;
+        g.beginPath();
+        g.moveTo(-w, -l);
+        g.lineTo(w, -l);
+        g.lineTo(w, -w);
+        g.lineTo(l, -w);
+        g.lineTo(l, w);
+        g.lineTo(w, w);
+        g.lineTo(w, l);
+        g.lineTo(-w, l);
+        g.lineTo(-w, w);
+        g.lineTo(-l, w);
+        g.lineTo(-l, -w);
+        g.lineTo(-w, -w);
+        g.closePath();
+        g.fillStyle = "#A78BFA";
+        g.fill();
+        g.strokeStyle = INK;
+        g.lineWidth = 5;
+        g.stroke();
+
+        g.beginPath();
+        g.arc(0, 0, w * 0.56, 0, Math.PI * 2);
+        g.fillStyle = "#EDE9FE";
+        g.fill();
+        g.strokeStyle = INK;
+        g.lineWidth = 2.8;
+        g.stroke();
+      }),
+    ];
+  }
+
+  /* --------------------------------------------------------------------------
+     BACKDROP + PHYSICS STATE
+     -------------------------------------------------------------------------- */
   let canvas = null;
-  let gl = null;
-  let ctx2d = null;
-  let program = null;
-  let uniforms = {};
-  let isWebGL = false;
+  let ctx = null;
+  let dotPattern = null;
+  let sprites = [];
   let isReducedMotion = false;
 
-  let curPrimary = hexToRgb01("#E11D48");
-  let curSecondary = hexToRgb01("#10B981");
+  let viewW = window.innerWidth;
+  let viewH = window.innerHeight;
+  let dpr = 1;
+
+  let curPrimary = hexToRgb("#E11D48");
+  let curSecondary = hexToRgb("#10B981");
   let tgtPrimary = [...curPrimary];
   let tgtSecondary = [...curSecondary];
 
-  // 12 cursor metaballs (blobs[0] = persistent stationary cursor anchor, blobs[1..11] = motion wake)
-  const blobs = Array.from({ length: MAX_BLOBS }, () => ({
-    x: 0.5,
-    y: 0.5,
-    r: 0.04,
-    energy: 0,
-  }));
-  let blobHead = 1;
-  let lastPointerX = -1;
-  let lastPointerY = -1;
-  let lastMoveAt = 0;
-  let pointerInside = false;
+  // Physics toys pool
+  const particles = [];
+  let spawningEnabled = false;
+  let spawnTimer = 0;
 
-  // Outward liquid pulse ripple
-  const ripple = { x: 0.5, y: 0.5, r: 0, strength: 0 };
+  // Solid cursor collider (matches the 42px negative X-ray lens!)
+  const CURSOR_RADIUS = 44;
+  let pointerInside = false;
+  let cursorX = -9999;
+  let cursorY = -9999;
+  let prevCursorX = -9999;
+  let prevCursorY = -9999;
+  let cursorVx = 0;
+  let cursorVy = 0;
+  let lastPointerEventAt = 0;
 
   let rafId = null;
-  let startTime = performance.now();
-  let lastTime = startTime;
+  let lastFrameAt = performance.now();
 
-  function compileShader(type, src) {
-    const sh = gl.createShader(type);
-    gl.shaderSource(sh, src);
-    gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-      gl.deleteShader(sh);
-      return null;
-    }
-    return sh;
+  function buildDotPattern() {
+    const tile = document.createElement("canvas");
+    tile.width = 28;
+    tile.height = 28;
+    const tctx = tile.getContext("2d");
+    tctx.fillStyle = "rgba(180, 170, 152, 0.36)";
+    tctx.beginPath();
+    tctx.arc(14, 14, 1.85, 0, Math.PI * 2);
+    tctx.fill();
+    return ctx ? ctx.createPattern(tile, "repeat") : null;
   }
 
-  function initWebGL() {
-    gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "low-power" }) ||
-         canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
-    if (!gl) return false;
-
-    const vs = compileShader(gl.VERTEX_SHADER, VERT_SRC);
-    const fs = compileShader(gl.FRAGMENT_SHADER, FRAG_SRC);
-    if (!vs || !fs) return false;
-
-    program = gl.createProgram();
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
-
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-
-    const aPos = gl.getAttribLocation(program, "aPos");
-    gl.enableVertexAttribArray(aPos);
-    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-
-    gl.useProgram(program);
-    uniforms = {
-      uRes: gl.getUniformLocation(program, "uRes"),
-      uTime: gl.getUniformLocation(program, "uTime"),
-      uPrimary: gl.getUniformLocation(program, "uPrimary"),
-      uSecondary: gl.getUniformLocation(program, "uSecondary"),
-      uBlobs: gl.getUniformLocation(program, "uBlobs"),
-      uRipple: gl.getUniformLocation(program, "uRipple"),
-    };
-    return true;
+  function getMaxParticles() {
+    if (viewW < 640) return 38;
+    if (viewW < 1024) return 56;
+    return Math.min(82, Math.max(58, Math.round(viewW / 17)));
   }
 
-  function resize() {
-    if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-    const w = Math.max(1, Math.floor(window.innerWidth * dpr));
-    const h = Math.max(1, Math.floor(window.innerHeight * dpr));
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-      if (isWebGL && gl) {
-        gl.viewport(0, 0, w, h);
+  function spawnParticle() {
+    if (!sprites.length) return;
+    const isMobile = viewW < 640;
+    const r = isMobile ? 15 + Math.random() * 6 : 19 + Math.random() * 7;
+    const sidePad = Math.min(110, viewW * 0.1);
+    const span = Math.max(40, viewW - sidePad * 2);
+    const x = sidePad + Math.random() * span;
+    // Always spawn 100% off-screen above the top edge
+    const y = -r - 24 - Math.random() * 52;
+
+    particles.push({
+      x,
+      y,
+      vx: (Math.random() - 0.5) * 34,
+      vy: 20 + Math.random() * 35,
+      r,
+      mass: r * r,
+      invMass: 1 / (r * r),
+      angle: Math.random() * Math.PI * 2,
+      omega: (Math.random() - 0.5) * 2.2,
+      spriteIdx: Math.floor(Math.random() * sprites.length),
+      escaped: false,
+    });
+  }
+
+  function stepPhysics(dt) {
+    const W = viewW;
+    const H = viewH;
+    const gravity = 560;
+    const wallHeight = H * 0.3;
+    const wallTopY = H - wallHeight; // Top lip of the 30%-height basin walls
+    const drainHeight = W < 640 ? 34 : 44; // Narrow bottom-corner drain opening for slow side draining
+    const drainTopY = H - drainHeight;
+
+    // Gradual rain spawning once cursor agents have finished building
+    if (spawningEnabled && !isReducedMotion) {
+      const interval = W < 640 ? 0.45 : 0.28;
+      spawnTimer += dt;
+      if (spawnTimer >= interval) {
+        spawnTimer = 0;
+        if (particles.length < getMaxParticles()) {
+          spawnParticle();
+        }
       }
     }
-    wake();
+
+    // Decay cursor velocity smoothly if stationary
+    if (performance.now() - lastPointerEventAt > 45) {
+      cursorVx *= Math.pow(0.001, dt);
+      cursorVy *= Math.pow(0.001, dt);
+    }
+
+    const subSteps = 2;
+    const subDt = dt / subSteps;
+    const maxSpeed = 1150;
+
+    for (let step = 0; step < subSteps; step++) {
+      // 1. Integrate forces & velocity
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.vy += gravity * subDt;
+
+        // Gentle outward slope / side-drain drift inside the bottom pool
+        if (!p.escaped && p.y + p.r > wallTopY) {
+          const distFromCenter = (p.x - W * 0.5) / Math.max(1, W * 0.5);
+          const dir = distFromCenter >= 0 ? 1 : -1;
+          const depthFactor = Math.min(1, (p.y + p.r - wallTopY) / Math.max(1, wallHeight));
+          // Slight gentle outward push toward the left/right sides
+          p.vx += dir * (16 + 18 * depthFactor) * subDt;
+        }
+
+        // Subtle air drag
+        p.vx *= 0.997;
+        p.vy *= 0.998;
+
+        // Speed clamp for stability
+        const sp2 = p.vx * p.vx + p.vy * p.vy;
+        if (sp2 > maxSpeed * maxSpeed) {
+          const inv = maxSpeed / Math.sqrt(sp2);
+          p.vx *= inv;
+          p.vy *= inv;
+        }
+
+        p.x += p.vx * subDt;
+        p.y += p.vy * subDt;
+        p.angle += p.omega * subDt;
+        p.omega *= 0.992;
+      }
+
+      // 2. Circle-circle collisions (3 relaxation passes for solid stacking)
+      const count = particles.length;
+      for (let iter = 0; iter < 3; iter++) {
+        for (let i = 0; i < count; i++) {
+          const a = particles[i];
+          for (let j = i + 1; j < count; j++) {
+            const b = particles[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const minDist = a.r + b.r;
+            const d2 = dx * dx + dy * dy;
+            if (d2 >= minDist * minDist) continue;
+
+            let dist = Math.sqrt(d2);
+            let nx, ny;
+            if (dist < 0.0001) {
+              nx = 1;
+              ny = 0;
+              dist = 0.0001;
+            } else {
+              nx = dx / dist;
+              ny = dy / dist;
+            }
+
+            const overlap = minDist - dist;
+            const totalInvMass = a.invMass + b.invMass;
+            const corr = (overlap / totalInvMass) * 0.82;
+            a.x -= nx * corr * a.invMass;
+            a.y -= ny * corr * a.invMass;
+            b.x += nx * corr * b.invMass;
+            b.y += ny * corr * b.invMass;
+
+            // Impulse exchange only on first solver pass
+            if (iter === 0) {
+              const rvx = b.vx - a.vx;
+              const rvy = b.vy - a.vy;
+              const velAlongNormal = rvx * nx + rvy * ny;
+              if (velAlongNormal < 0) {
+                const restitution = 0.24;
+                const jImp = (-(1 + restitution) * velAlongNormal) / totalInvMass;
+                const ix = jImp * nx;
+                const iy = jImp * ny;
+                a.vx -= ix * a.invMass;
+                a.vy -= iy * a.invMass;
+                b.vx += ix * b.invMass;
+                b.vy += iy * b.invMass;
+
+                // Tangential friction & spin transfer
+                const tx = -ny;
+                const ty = nx;
+                const vt = rvx * tx + rvy * ty;
+                const jt = (-vt * 0.14) / totalInvMass;
+                a.vx -= jt * tx * a.invMass;
+                a.vy -= jt * ty * a.invMass;
+                b.vx += jt * tx * b.invMass;
+                b.vy += jt * ty * b.invMass;
+
+                a.omega += (vt / a.r) * 0.04;
+                b.omega -= (vt / b.r) * 0.04;
+              }
+            }
+          }
+        }
+
+        // 3. Solid cursor collider (pushes, parts & splashes toys cleanly!)
+        if (pointerInside) {
+          for (let i = 0; i < count; i++) {
+            const p = particles[i];
+            const dx = p.x - cursorX;
+            const dy = p.y - cursorY;
+            const minDist = CURSOR_RADIUS + p.r;
+            const d2 = dx * dx + dy * dy;
+            if (d2 >= minDist * minDist) continue;
+
+            const dist = Math.max(0.001, Math.sqrt(d2));
+            const nx = dx / dist;
+            const ny = dy / dist;
+
+            // Hard positional push outside the solid cursor circle
+            p.x = cursorX + nx * minDist;
+            p.y = cursorY + ny * minDist;
+
+            if (iter === 0) {
+              const rvx = p.vx - cursorVx;
+              const rvy = p.vy - cursorVy;
+              const relVn = rvx * nx + rvy * ny;
+              if (relVn < 0) {
+                const impulse = -1.55 * relVn;
+                p.vx += impulse * nx + cursorVx * 0.24;
+                p.vy += impulse * ny + cursorVy * 0.24;
+              } else {
+                p.vx += cursorVx * 0.15;
+                p.vy += cursorVy * 0.15;
+              }
+              const tangVel = -ny * cursorVx + nx * cursorVy;
+              p.omega += (tangVel / p.r) * 0.12;
+            }
+          }
+        }
+
+        // 4. Pool boundaries: floor + 30%-height side walls + bottom slow drain + top overflow
+        for (let i = 0; i < count; i++) {
+          const p = particles[i];
+
+          // Mark as escaped once center crosses past the left/right viewport edges so it falls cleanly off-screen
+          if (!p.escaped && (p.x < 0 || p.x > W)) {
+            p.escaped = true;
+          }
+
+          if (p.escaped) {
+            // Once outside the screen edges, let it gently drift outward & downward to despawn off-screen
+            if (p.x < W * 0.5 && p.vx > -48) p.vx -= 140 * subDt;
+            if (p.x >= W * 0.5 && p.vx < 48) p.vx += 140 * subDt;
+            continue;
+          }
+
+          // Bottom floor (y = H)
+          if (p.y + p.r > H) {
+            p.y = H - p.r;
+            if (p.vy > 0) {
+              p.vy = p.vy > 55 ? -p.vy * 0.24 : 0;
+            }
+            // Rolling friction + natural spin on floor
+            p.vx *= 0.985;
+            p.omega = p.vx / p.r;
+          }
+
+          // Side walls ONLY between wallTopY (30% up from bottom) and drainTopY (leaving narrow slow bottom drain)
+          const inWallBand = p.y >= wallTopY && p.y <= drainTopY;
+          if (inWallBand) {
+            if (p.x - p.r < 0) {
+              p.x = p.r;
+              if (p.vx < 0) p.vx = -p.vx * 0.28;
+            } else if (p.x + p.r > W) {
+              p.x = W - p.r;
+              if (p.vx > 0) p.vx = -p.vx * 0.28;
+            }
+          } else if (p.y > drainTopY) {
+            // Bottom-corner slow drain sluice: throttle exit velocity so the pool drains gradually to the sides
+            if (p.x < p.r * 1.45 && p.vx < 0) {
+              p.vx = Math.max(p.vx * 0.88, -20);
+            } else if (p.x > W - p.r * 1.45 && p.vx > 0) {
+              p.vx = Math.min(p.vx * 0.88, 20);
+            }
+          }
+          // Above wallTopY (y < wallTopY): completely open to the left & right so high piles or cursor splashes overflow!
+        }
+      }
+    }
+
+    // 5. Despawn ONLY particles that are 100% completely off-screen
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      if (p.x + p.r < -48 || p.x - p.r > W + 48 || p.y - p.r > H + 68) {
+        particles.splice(i, 1);
+      }
+    }
   }
 
-  function render2DFallback(nowSec) {
-    if (!ctx2d || !canvas) return;
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx2d.fillStyle = "#FAF6EE";
-    ctx2d.fillRect(0, 0, w, h);
+  function renderBackdropAndParticles() {
+    if (!ctx || !canvas) return;
+    const W = viewW;
+    const H = viewH;
 
-    const pCss = `rgb(${Math.round(curPrimary[0] * 255)}, ${Math.round(curPrimary[1] * 255)}, ${Math.round(curPrimary[2] * 255)})`;
-    const sCss = `rgb(${Math.round(curSecondary[0] * 255)}, ${Math.round(curSecondary[1] * 255)}, ${Math.round(curSecondary[2] * 255)})`;
+    // 1. Warm sunlit cream paper base (#FAF6EE)
+    ctx.fillStyle = "#FAF6EE";
+    ctx.fillRect(0, 0, W, H);
 
-    ctx2d.save();
-    ctx2d.globalAlpha = 0.16;
-    const g1 = ctx2d.createRadialGradient(w * 0.18, h * 0.22, 10, w * 0.18, h * 0.22, w * 0.45);
+    // 2. Soft ambient active-game corner glows (no cursor blob!)
+    const pCss = `rgba(${Math.round(curPrimary[0])}, ${Math.round(curPrimary[1])}, ${Math.round(curPrimary[2])}, 0.16)`;
+    const sCss = `rgba(${Math.round(curSecondary[0])}, ${Math.round(curSecondary[1])}, ${Math.round(curSecondary[2])}, 0.15)`;
+
+    const g1 = ctx.createRadialGradient(W * 0.16, H * 0.22, 8, W * 0.16, H * 0.22, Math.max(W, H) * 0.48);
     g1.addColorStop(0, pCss);
-    g1.addColorStop(1, "transparent");
-    ctx2d.fillStyle = g1;
-    ctx2d.fillRect(0, 0, w, h);
+    g1.addColorStop(1, "rgba(250, 246, 238, 0)");
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, W, H);
 
-    const g2 = ctx2d.createRadialGradient(w * 0.82, h * 0.78, 10, w * 0.82, h * 0.78, w * 0.45);
+    const g2 = ctx.createRadialGradient(W * 0.84, H * 0.78, 8, W * 0.84, H * 0.78, Math.max(W, H) * 0.48);
     g2.addColorStop(0, sCss);
-    g2.addColorStop(1, "transparent");
-    ctx2d.fillStyle = g2;
-    ctx2d.fillRect(0, 0, w, h);
+    g2.addColorStop(1, "rgba(250, 246, 238, 0)");
+    ctx.fillStyle = g2;
+    ctx.fillRect(0, 0, W, H);
 
-    // Cursor liquid blobs in 2D fallback
-    blobs.forEach((b) => {
-      if (b.energy < 0.02) return;
-      const bx = b.x * w;
-      const by = (1 - b.y) * h;
-      const br = b.r * Math.min(w, h) * 1.15;
-      ctx2d.globalAlpha = b.energy * 0.45;
-      ctx2d.fillStyle = pCss;
-      ctx2d.beginPath();
-      ctx2d.arc(bx, by, br, 0, Math.PI * 2);
-      ctx2d.fill();
-    });
-    ctx2d.restore();
+    // 3. Delicate warm dot-grid
+    if (dotPattern) {
+      ctx.fillStyle = dotPattern;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // 4. Classic gaming physics toy particles
+    if (particles.length > 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.68;
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const spr = sprites[p.spriteIdx];
+        if (!spr) continue;
+        const drawSize = p.r * 2.32;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.drawImage(spr, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
   }
-
-  const blobFlat = new Float32Array(MAX_BLOBS * 4);
 
   function frame(now) {
     rafId = null;
     if (document.hidden) return;
 
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
-    lastTime = now;
+    const dt = Math.min(0.032, Math.max(0.001, (now - lastFrameAt) / 1000));
+    lastFrameAt = now;
 
-    // Smooth color-field morph toward active game
+    // Smooth ambient theme morph
     const lerpRate = Math.min(1, dt * 6.0);
     let colorDelta = 0;
     for (let i = 0; i < 3; i++) {
@@ -267,57 +722,13 @@
       colorDelta += Math.abs(tgtPrimary[i] - curPrimary[i]) + Math.abs(tgtSecondary[i] - curSecondary[i]);
     }
 
-    const tSec = (now - startTime) * 0.001;
-
-    // Persistent cursor anchor (blobs[0]) + decaying motion wake (blobs[1..MAX_BLOBS-1])
-    let activeEnergy = 0;
-    for (let i = 0; i < MAX_BLOBS; i++) {
-      const b = blobs[i];
-      if (i === 0) {
-        if (pointerInside && lastPointerX >= 0) {
-          const follow = Math.min(1, dt * 22);
-          b.x += (lastPointerX - b.x) * follow;
-          b.y += (lastPointerY - b.y) * follow;
-          const targetR = 0.056 + Math.sin(tSec * 2.4) * 0.0045;
-          b.r += (targetR - b.r) * Math.min(1, dt * 10);
-          b.energy += (1.15 - b.energy) * Math.min(1, dt * 10);
-        } else {
-          b.energy = Math.max(0, b.energy - dt * 1.8);
-          b.r = Math.max(0.02, b.r * (1 - dt * 0.45));
-        }
-      } else {
-        b.energy = Math.max(0, b.energy - dt * 1.35);
-        b.r = Math.max(0.02, b.r * (1 - dt * 0.35));
-      }
-      activeEnergy += b.energy;
-
-      blobFlat[i * 4 + 0] = b.x;
-      blobFlat[i * 4 + 1] = b.y;
-      blobFlat[i * 4 + 2] = b.r;
-      blobFlat[i * 4 + 3] = b.energy;
+    if (!isReducedMotion && (spawningEnabled || particles.length > 0)) {
+      stepPhysics(dt);
     }
 
-    // Advance liquid pulse ripple
-    if (ripple.strength > 0.004) {
-      ripple.r += dt * 1.25;
-      ripple.strength = Math.max(0, ripple.strength - dt * 1.55);
-    }
+    renderBackdropAndParticles();
 
-    if (isWebGL && gl) {
-      gl.uniform2f(uniforms.uRes, canvas.width, canvas.height);
-      gl.uniform1f(uniforms.uTime, tSec);
-      gl.uniform3fv(uniforms.uPrimary, curPrimary);
-      gl.uniform3fv(uniforms.uSecondary, curSecondary);
-      gl.uniform4fv(uniforms.uBlobs, blobFlat);
-      gl.uniform4f(uniforms.uRipple, ripple.x, ripple.y, ripple.r, ripple.strength);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    } else {
-      render2DFallback(tSec);
-    }
-
-    // Auto-sleep if idle to save battery/GPU
-    const recentlyMoved = now - lastMoveAt < 1800;
-    if (!isReducedMotion && (pointerInside || recentlyMoved || activeEnergy > 0.01 || colorDelta > 0.004 || ripple.strength > 0.005)) {
+    if (!isReducedMotion && (spawningEnabled || particles.length > 0 || colorDelta > 0.5)) {
       rafId = requestAnimationFrame(frame);
     }
   }
@@ -325,53 +736,64 @@
   function wake() {
     if (!canvas) return;
     if (!rafId) {
-      lastTime = performance.now();
+      lastFrameAt = performance.now();
       rafId = requestAnimationFrame(frame);
     }
   }
 
+  function resize() {
+    if (!canvas || !ctx) return;
+    viewW = Math.max(1, window.innerWidth);
+    viewH = Math.max(1, window.innerHeight);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(viewW * dpr);
+    canvas.height = Math.floor(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    renderBackdropAndParticles();
+    wake();
+  }
+
   function handlePointerMove(e) {
     if (isReducedMotion) return;
-    const w = Math.max(1, window.innerWidth);
-    const h = Math.max(1, window.innerHeight);
-    const nx = e.clientX / w;
-    const ny = 1.0 - e.clientY / h;
+    const now = performance.now();
+    const x = e.clientX;
+    const y = e.clientY;
 
-    const dx = lastPointerX < 0 ? 0 : nx - lastPointerX;
-    const dy = lastPointerY < 0 ? 0 : ny - lastPointerY;
-    const speed = Math.min(1, Math.hypot(dx, dy) * 26);
-
-    if (!pointerInside || blobs[0].energy < 0.05) {
-      blobs[0].x = nx;
-      blobs[0].y = ny;
-      blobs[0].r = 0.048;
-      blobs[0].energy = Math.max(blobs[0].energy, 0.75);
+    if (!pointerInside) {
+      prevCursorX = x;
+      prevCursorY = y;
+      cursorVx = 0;
+      cursorVy = 0;
+    } else {
+      const dt = Math.max(0.008, (now - lastPointerEventAt) / 1000);
+      const rawVx = (x - prevCursorX) / dt;
+      const rawVy = (y - prevCursorY) / dt;
+      cursorVx = Math.max(-1400, Math.min(1400, cursorVx * 0.4 + rawVx * 0.6));
+      cursorVy = Math.max(-1400, Math.min(1400, cursorVy * 0.4 + rawVy * 0.6));
     }
 
     pointerInside = true;
-    lastPointerX = nx;
-    lastPointerY = ny;
-    lastMoveAt = performance.now();
+    cursorX = x;
+    cursorY = y;
+    prevCursorX = x;
+    prevCursorY = y;
+    lastPointerEventAt = now;
 
-    const b = blobs[blobHead];
-    blobHead = blobHead >= MAX_BLOBS - 1 ? 1 : blobHead + 1;
-    b.x = nx;
-    b.y = ny;
-    b.r = 0.042 + speed * 0.048;
-    b.energy = 0.85 + speed * 0.35;
-
-    wake();
+    if (particles.length > 0) wake();
   }
 
   function handlePointerLeave() {
     pointerInside = false;
-    wake();
+    cursorVx = 0;
+    cursorVy = 0;
   }
 
-  // Lightweight 2D Confetti Overlay for Spin Random & Launches
+  /* --------------------------------------------------------------------------
+     LIGHTWEIGHT 2D CONFETTI OVERLAY (Spin Random & Launches)
+     -------------------------------------------------------------------------- */
   let confettiCanvas = null;
   let confettiCtx = null;
-  let particles = [];
+  let confettiParticles = [];
   let confettiRaf = null;
 
   function resizeConfetti() {
@@ -385,8 +807,8 @@
     if (!confettiCtx || !confettiCanvas) return;
     confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
 
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
+    for (let i = confettiParticles.length - 1; i >= 0; i--) {
+      const p = confettiParticles[i];
       p.vy += 0.32;
       p.vx *= 0.985;
       p.x += p.vx;
@@ -395,7 +817,7 @@
       p.life -= 0.016;
 
       if (p.life <= 0 || p.y > confettiCanvas.height + 24) {
-        particles.splice(i, 1);
+        confettiParticles.splice(i, 1);
         continue;
       }
 
@@ -414,7 +836,7 @@
       confettiCtx.restore();
     }
 
-    if (particles.length > 0) {
+    if (confettiParticles.length > 0) {
       confettiRaf = requestAnimationFrame(stepConfetti);
     }
   }
@@ -426,10 +848,9 @@
       isReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       if (canvas) {
-        isWebGL = initWebGL();
-        if (!isWebGL) {
-          ctx2d = canvas.getContext("2d");
-        }
+        ctx = canvas.getContext("2d", { alpha: false });
+        dotPattern = buildDotPattern();
+        sprites = buildGamingSprites();
         resize();
         window.addEventListener("resize", resize, { passive: true });
         window.addEventListener("pointermove", handlePointerMove, { passive: true });
@@ -447,16 +868,24 @@
       }
     },
 
-    setTheme(primaryHex, secondaryHex, triggerPulse = false) {
-      tgtPrimary = hexToRgb01(primaryHex);
-      tgtSecondary = hexToRgb01(secondaryHex);
-      if (triggerPulse && !isReducedMotion) {
-        ripple.x = 0.5;
-        ripple.y = 0.52;
-        ripple.r = 0.04;
-        ripple.strength = 0.85;
-      }
+    setTheme(primaryHex, secondaryHex) {
+      tgtPrimary = hexToRgb(primaryHex);
+      tgtSecondary = hexToRgb(secondaryHex);
       wake();
+    },
+
+    startParticles() {
+      if (isReducedMotion) return;
+      spawningEnabled = true;
+      wake();
+    },
+
+    pauseParticles() {
+      spawningEnabled = false;
+    },
+
+    getParticleCount() {
+      return particles.length;
     },
 
     burstConfetti(originX, originY, colors = ["#FF5A00", "#10B981", "#FACC15", "#EC4899", "#0EA5E9"]) {
@@ -466,7 +895,7 @@
       for (let i = 0; i < 42; i++) {
         const angle = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.35;
         const speed = 5 + Math.random() * 9;
-        particles.push({
+        confettiParticles.push({
           x,
           y,
           vx: Math.cos(angle) * speed,

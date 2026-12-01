@@ -526,10 +526,17 @@
     if (agentMarquee) agentMarquee.classList.remove("is-visible");
     if (buildHud) buildHud.classList.remove("is-visible");
     [agentGrid, agentArt, agentRing, agentSfx].forEach((a) => a && a.classList.remove("is-live"));
+
+    if (liquid && typeof liquid.startParticles === "function") {
+      liquid.startParticles();
+    }
   }
 
   function runAgenticBuild() {
     clearBuildTimers();
+    if (liquid && typeof liquid.pauseParticles === "function") {
+      liquid.pauseParticles();
+    }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
       finishBuildImmediately();
