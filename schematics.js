@@ -1,867 +1,558 @@
 /**
  * ============================================================================
- * GLADSTONEOG // TECHNICAL SCHEMATIC GENERATOR (Full-Color CAD Blueprints)
+ * GLADSTONEOG // WHIMSICAL DUAL-LAYER CARTRIDGE ARTWORK
  * ============================================================================
- * Each game renders a richly colored Swiss/CAD technical illustration.
- * At rest in the card grid, CSS applies a crisp semi-monochrome filter;
- * on hover, selection, and inside the Spec Inspector, full signature color
- * blooms alive seamlessly.
+ * Each of the 13 games has TWO bespoke vector worlds:
+ *  1) getGameCoverArt(game, scope)  — Bright, playful Toybox Sticker-Art cover
+ *  2) getGameSecretArt(game, scope) — Stylized Cloudflare Edge / Workers /
+ *     Durable Objects / WebRTC architecture diagram revealed under liquid cursor
  * ============================================================================
  */
 
-window.GAME_SCHEMATICS = {
-  capsa: (game, s) => `
-    <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="bg-cps-${s}" x1="0" y1="0" x2="360" y2="150" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#ECFDF5"/>
-          <stop offset="65%" stop-color="#D1FAE5"/>
-          <stop offset="100%" stop-color="#FEE2E2"/>
-        </linearGradient>
-        <pattern id="grid-cps-${s}" width="18" height="18" patternUnits="userSpaceOnUse">
-          <path d="M 18 0 L 0 0 0 18" stroke="#064E3B" stroke-opacity="0.10" stroke-width="0.7"/>
-        </pattern>
-      </defs>
-      <rect width="360" height="150" fill="url(#bg-cps-${s})"/>
-      <rect width="360" height="150" fill="url(#grid-cps-${s})"/>
-      <!-- Fanned Precision Playing Cards -->
-      <g transform="translate(132, 78)" stroke="#111214" stroke-width="1.6">
-        <!-- King of Hearts (Red) -->
-        <g transform="rotate(-22) translate(-34, -44)">
-          <rect x="0" y="0" width="54" height="78" fill="#FFFFFF"/>
-          <text x="7" y="16" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" fill="#DC2626" stroke="none">K♥</text>
-          <path d="M 27 48 C 14 38, 16 28, 23 28 C 26 28, 27 31, 27 31 C 27 31, 28 28, 31 28 C 38 28, 40 38, 27 48 Z" fill="#DC2626" stroke="none"/>
-        </g>
-        <!-- Ace of Diamonds (Crimson) -->
-        <g transform="rotate(-7) translate(-24, -48)">
-          <rect x="0" y="0" width="54" height="78" fill="#FFFFFF"/>
-          <text x="7" y="16" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" fill="#D92626" stroke="none">A♦</text>
-          <polygon points="27,26 38,41 27,56 16,41" fill="#EF4444" stroke="#111214" stroke-width="1.4"/>
-        </g>
-        <!-- 2 of Spades (Highest Card - Crisp White & Obsidian) -->
-        <g transform="rotate(10) translate(-12, -46)">
-          <rect x="0" y="0" width="54" height="78" fill="#FFFFFF"/>
-          <rect x="4" y="4" width="46" height="70" fill="none" stroke="#111214" stroke-opacity="0.35" stroke-dasharray="3 2" stroke-width="0.9"/>
-          <text x="8" y="18" font-family="JetBrains Mono, monospace" font-size="12" font-weight="800" fill="#111214" stroke="none">2♠</text>
-          <path d="M 27 30 C 37 42, 39 50, 27 49 C 15 50, 17 42, 27 30 Z" fill="#111214" stroke="none"/>
-          <polygon points="27,46 31,56 23,56" fill="#111214" stroke="none"/>
-        </g>
+window.GAME_COVER_ART = {
+  capsa: (g, s) => `
+  <svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="cv-cps-${s}" x1="0" y1="0" x2="360" y2="160" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#34D399"/>
+        <stop offset="100%" stop-color="#059669"/>
+      </linearGradient>
+    </defs>
+    <rect x="-4" y="-4" width="368" height="168" fill="url(#cv-cps-${s})"/>
+    <ellipse cx="180" cy="96" rx="145" ry="62" fill="#10B981" stroke="#1B1917" stroke-width="2.5" stroke-dasharray="8 6"/>
+    <circle cx="48" cy="34" r="10" fill="#FDE047" stroke="#1B1917" stroke-width="2"/>
+    <circle cx="316" cy="38" r="8" fill="#FDA4AF" stroke="#1B1917" stroke-width="2"/>
+    <circle cx="302" cy="126" r="11" fill="#FEF08A" stroke="#1B1917" stroke-width="2"/>
+    <g transform="translate(180, 96)">
+      <g transform="rotate(-24) translate(-72, -56)">
+        <rect width="66" height="92" rx="10" fill="#FFFDF9" stroke="#1B1917" stroke-width="2.8"/>
+        <text x="9" y="21" font-family="Bricolage Grotesque, sans-serif" font-size="15" font-weight="800" fill="#E11D48">A♥</text>
+        <path d="M33 64 C16 50 18 35 28 35 C31 35 33 39 33 39 C33 39 35 35 38 35 C48 35 50 50 33 64Z" fill="#E11D48" stroke="#1B1917" stroke-width="2"/>
       </g>
-      <!-- Suit Priority Vector Diagram -->
-      <g transform="translate(240, 28)" stroke="#111214" stroke-width="1.3">
-        <rect x="0" y="0" width="98" height="84" fill="#FFFFFF"/>
-        <rect x="0" y="0" width="98" height="20" fill="#059669"/>
-        <text x="8" y="13" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" fill="#FFFFFF" stroke="none">RANK // BIG TWO</text>
-        <text x="10" y="39" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800" fill="#111214" stroke="none">♠ &gt; <tspan fill="#DC2626">♥</tspan> &gt; ♣ &gt; <tspan fill="#DC2626">♦</tspan></text>
-        <line x1="10" y1="49" x2="88" y2="49" stroke="#059669" stroke-dasharray="3 2" opacity="0.6"/>
-        <text x="10" y="64" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600" fill="#111214" stroke="none">DECK: 52 / 4P</text>
-        <text x="10" y="76" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#059669" font-weight="700" stroke="none">HAND: 13 CARDS</text>
+      <g transform="rotate(-7) translate(-34, -66)">
+        <rect width="68" height="94" rx="10" fill="#FEF9C3" stroke="#1B1917" stroke-width="2.8"/>
+        <text x="9" y="21" font-family="Bricolage Grotesque, sans-serif" font-size="15" font-weight="800" fill="#EA580C">K♦</text>
+        <polygon points="34,30 50,52 34,74 18,52" fill="#F97316" stroke="#1B1917" stroke-width="2.2"/>
+        <circle cx="29" cy="50" r="2.2" fill="#1B1917"/><circle cx="39" cy="50" r="2.2" fill="#1B1917"/>
+        <path d="M30 57 Q34 61 38 57" stroke="#1B1917" stroke-width="2" stroke-linecap="round"/>
       </g>
-      <text x="18" y="18" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#065F46">TABLETOP // CAPSA BANTING</text>
-      <text x="18" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600" fill="#991B1B">LIVE // 52-CARD ROOM SYNC</text>
-    </svg>
-  `,
+      <g transform="rotate(14) translate(6, -60)">
+        <rect width="70" height="96" rx="10" fill="#FFFFFF" stroke="#1B1917" stroke-width="3"/>
+        <rect x="6" y="6" width="58" height="84" rx="6" fill="#FCE7F3" stroke="#E11D48" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="11" y="24" font-family="Bricolage Grotesque, sans-serif" font-size="16" font-weight="800" fill="#1B1917">2♠</text>
+        <path d="M35 34 C49 48 51 60 35 58 C19 60 21 48 35 34Z" fill="#1B1917"/>
+        <polygon points="35,54 41,68 29,68" fill="#1B1917"/>
+        <polygon points="22,28 26,18 35,24 44,18 48,28" fill="#FACC15" stroke="#1B1917" stroke-width="2" stroke-linejoin="round"/>
+      </g>
+    </g>
+    <g transform="translate(16, 118) rotate(-4)">
+      <rect width="106" height="24" rx="12" fill="#FACC15" stroke="#1B1917" stroke-width="2.2"/>
+      <text x="53" y="16" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800" fill="#1B1917">BIG TWO 4P!</text>
+    </g>
+  </svg>`,
 
-  ctr: (game, s) => `
-    <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="bg-ctr-${s}" x1="0" y1="0" x2="360" y2="150" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#FFF7ED"/>
-          <stop offset="55%" stop-color="#FFEDD5"/>
-          <stop offset="100%" stop-color="#E0F2FE"/>
-        </linearGradient>
-        <pattern id="grid-ctr-${s}" width="18" height="18" patternUnits="userSpaceOnUse">
-          <path d="M 18 0 L 0 0 0 18" stroke="#9A3412" stroke-opacity="0.10" stroke-width="0.7"/>
-        </pattern>
-      </defs>
-      <rect width="360" height="150" fill="url(#bg-ctr-${s})"/>
-      <rect width="360" height="150" fill="url(#grid-ctr-${s})"/>
-      <!-- Circuit Track Loop -->
-      <path d="M 46 106 C 32 74, 62 36, 122 36 C 176 36, 188 76, 232 76 C 274 76, 294 40, 318 54 C 338 66, 330 112, 286 116 C 234 120, 200 100, 152 108 C 102 116, 58 134, 46 106 Z"
-            stroke="#0284C7" stroke-width="1.6" stroke-opacity="0.45" stroke-dasharray="4 3"/>
-      <path class="sch-draw" d="M 56 102 C 46 78, 70 46, 124 46 C 172 46, 184 86, 232 86 C 272 86, 290 54, 310 64 C 324 72, 318 104, 282 106 C 236 108, 198 90, 150 98 C 106 106, 66 122, 56 102 Z"
-            stroke="#111214" stroke-width="2.4"/>
-      <!-- Turbo Boost Pad Accent (Cyan + Gold) -->
-      <polygon points="154,60 170,60 180,72 164,72" fill="#0EA5E9" stroke="#111214" stroke-width="1.2"/>
-      <polygon points="174,60 188,60 198,72 184,72" fill="#FACC15" stroke="#111214" stroke-width="1.2"/>
-      <!-- Crash Kart Top-Down Vector -->
-      <g transform="translate(96, 46) rotate(-14)">
-        <rect x="-14" y="-8" width="28" height="16" fill="#0284C7" stroke="#111214" stroke-width="1.8"/>
-        <rect x="-18" y="-12" width="8" height="5" fill="#111214"/>
-        <rect x="-18" y="7" width="8" height="5" fill="#111214"/>
-        <rect x="8" y="-12" width="8" height="5" fill="#111214"/>
-        <rect x="8" y="7" width="8" height="5" fill="#111214"/>
-        <circle cx="-1" cy="0" r="5" fill="#FF5A00" stroke="#111214" stroke-width="1.4"/>
-        <line x1="-27" y1="-3" x2="-19" y2="-3" stroke="#FF5A00" stroke-width="2"/>
-        <line x1="-34" y1="0" x2="-19" y2="0" stroke="#FACC15" stroke-width="2.2"/>
-        <line x1="-27" y1="3" x2="-19" y2="3" stroke="#FF5A00" stroke-width="2"/>
+  slaythespire: (g, s) => `
+  <svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="cv-sts-${s}" x1="0" y1="0" x2="360" y2="160" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#FFEDD5"/>
+        <stop offset="55%" stop-color="#FDBA74"/>
+        <stop offset="100%" stop-color="#F97316"/>
+      </linearGradient>
+    </defs>
+    <rect x="-4" y="-4" width="368" height="168" fill="url(#cv-sts-${s})"/>
+    <circle cx="298" cy="40" r="24" fill="#FEF08A" stroke="#1B1917" stroke-width="2.5"/>
+    <path d="M22 44 Q38 28 56 42 Q72 34 84 48 H16 Z" fill="#FFFDF9" stroke="#1B1917" stroke-width="2" stroke-linejoin="round"/>
+    <g transform="translate(36, 20)">
+      <polygon points="44,4 66,52 78,130 10,130 22,52" fill="#4338CA" stroke="#1B1917" stroke-width="2.8" stroke-linejoin="round"/>
+      <polygon points="44,4 58,48 30,48" fill="#FACC15" stroke="#1B1917" stroke-width="2.4" stroke-linejoin="round"/>
+      <circle cx="44" cy="68" r="10" fill="#FB923C" stroke="#1B1917" stroke-width="2.2"/>
+      <rect x="36" y="92" width="16" height="24" rx="8" fill="#FEF08A" stroke="#1B1917" stroke-width="2.2"/>
+    </g>
+    <g transform="translate(152, 114)">
+      <circle r="22" fill="#FACC15" stroke="#1B1917" stroke-width="2.8"/>
+      <circle r="15" fill="#FEF9C3"/>
+      <text x="0" y="6" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-size="16" font-weight="800" fill="#1B1917">3/3</text>
+    </g>
+    <g transform="translate(216, 40)">
+      <g transform="rotate(-14)">
+        <rect x="-20" y="8" width="54" height="76" rx="9" fill="#FFFDF9" stroke="#1B1917" stroke-width="2.6"/>
+        <rect x="-14" y="14" width="42" height="32" rx="5" fill="#EF4444" stroke="#1B1917" stroke-width="2"/>
+        <path d="M7 22 L15 38 L-1 38 Z" fill="#FEF08A"/>
       </g>
-      <!-- Checkered Finish Strip -->
-      <g transform="translate(274, 96)">
-        <rect x="0" y="0" width="18" height="18" fill="#FFFFFF" stroke="#111214" stroke-width="1.2"/>
-        <rect x="0" y="0" width="6" height="6" fill="#111214"/>
-        <rect x="6" y="6" width="6" height="6" fill="#111214"/>
-        <rect x="12" y="0" width="6" height="6" fill="#111214"/>
-        <rect x="0" y="12" width="6" height="6" fill="#111214"/>
-        <rect x="12" y="12" width="6" height="6" fill="#111214"/>
+      <g transform="translate(18, -4)">
+        <rect width="56" height="78" rx="9" fill="#FFFDF9" stroke="#1B1917" stroke-width="2.8"/>
+        <rect x="6" y="6" width="44" height="34" rx="5" fill="#10B981" stroke="#1B1917" stroke-width="2"/>
+        <circle cx="28" cy="23" r="9" fill="#FEF08A" stroke="#1B1917" stroke-width="2"/>
+        <line x1="12" y1="52" x2="44" y2="52" stroke="#1B1917" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="16" y1="62" x2="40" y2="62" stroke="#1B1917" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
       </g>
-      <line x1="16" y1="18" x2="72" y2="18" stroke="#FF5A00" stroke-width="1.4"/>
-      <circle cx="16" cy="18" r="2.5" fill="#FF5A00"/>
-      <text x="24" y="14" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#9A3412">SYNC // 59.82HZ VBLANK</text>
-      <text x="234" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600" fill="#0369A1">DRIFT.VEC [16:9 HOR+]</text>
-      <path d="M 336 16 V 26 M 331 21 H 341" stroke="#0284C7" stroke-width="1.3"/>
-      <path d="M 22 126 V 136 M 17 131 H 27" stroke="#FF5A00" stroke-width="1.3"/>
-    </svg>
-  `,
+      <g transform="rotate(14) translate(56, -4)">
+        <rect width="54" height="76" rx="9" fill="#FFFDF9" stroke="#1B1917" stroke-width="2.6"/>
+        <rect x="6" y="6" width="42" height="32" rx="5" fill="#38BDF8" stroke="#1B1917" stroke-width="2"/>
+        <circle cx="27" cy="22" r="8" fill="#FFFFFF" stroke="#1B1917" stroke-width="2"/>
+      </g>
+    </g>
+    <g transform="translate(148, 54)">
+      <path d="M0 16 C-12 6 -10 -12 0 -22 C10 -12 12 6 0 16Z" fill="#EF4444" stroke="#1B1917" stroke-width="2.2"/>
+      <path d="M0 12 C-6 6 -5 -4 0 -10 C5 -4 6 6 0 12Z" fill="#FEF08A"/>
+    </g>
+  </svg>`,
 
-  gta3: (game, s) => `
-    <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="bg-gta-${s}" x1="0" y1="0" x2="360" y2="150" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#FEF3C7"/>
-          <stop offset="60%" stop-color="#E2E8F0"/>
-          <stop offset="100%" stop-color="#CCFBF1"/>
-        </linearGradient>
-        <pattern id="grid-gta-${s}" width="16" height="16" patternUnits="userSpaceOnUse">
-          <path d="M 16 0 L 0 0 0 16" stroke="#1E293B" stroke-opacity="0.09" stroke-width="0.7"/>
-        </pattern>
-      </defs>
-      <rect width="360" height="150" fill="url(#bg-gta-${s})"/>
-      <rect width="360" height="150" fill="url(#grid-gta-${s})"/>
-      <!-- Liberty City Skyline -->
-      <g stroke="#111214" stroke-width="1.4">
-        <line x1="20" y1="120" x2="340" y2="120" stroke-width="2"/>
-        <rect x="34" y="68" width="24" height="52" fill="#CBD5E1"/>
-        <rect x="64" y="42" width="30" height="78" fill="#94A3B8"/>
-        <line x1="64" y1="54" x2="94" y2="54" stroke="#FEF08A" stroke-width="1.2"/>
-        <line x1="64" y1="66" x2="94" y2="66" stroke="#FEF08A" stroke-width="1.2"/>
-        <line x1="64" y1="78" x2="94" y2="78" stroke="#FEF08A" stroke-width="1.2"/>
-        <rect x="102" y="28" width="28" height="92" fill="#F59E0B"/>
-        <line x1="116" y1="12" x2="116" y2="28" stroke="#DC2626" stroke-width="2"/>
-        <rect x="138" y="58" width="36" height="62" fill="#64748B"/>
-        <!-- Callahan Suspension Bridge -->
-        <path d="M 174 120 L 204 46 L 234 120" stroke="#0F766E" stroke-width="1.8"/>
-        <path d="M 244 120 L 274 46 L 304 120" stroke="#0F766E" stroke-width="1.8"/>
-        <path d="M 174 92 Q 239 50 304 92" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="3 2"/>
-        <line x1="174" y1="98" x2="328" y2="98" stroke="#111214" stroke-width="2"/>
-        <line x1="204" y1="46" x2="274" y2="46" stroke="#0F766E" stroke-opacity="0.6"/>
-      </g>
-      <!-- Circular Radar Minimap -->
-      <g transform="translate(292, 46)">
-        <circle cx="0" cy="0" r="24" fill="#0F172A" stroke="#111214" stroke-width="2"/>
-        <circle cx="0" cy="0" r="14" stroke="#14B8A6" stroke-width="1" stroke-dasharray="2 2"/>
-        <line x1="-22" y1="0" x2="22" y2="0" stroke="#14B8A6" stroke-width="0.8" stroke-opacity="0.5"/>
-        <line x1="0" y1="-22" x2="0" y2="22" stroke="#14B8A6" stroke-width="0.8" stroke-opacity="0.5"/>
-        <polygon points="0,-7 6,6 0,3 -6,6" fill="#FACC15" stroke="#111214" stroke-width="1"/>
-        <circle cx="9" cy="-8" r="2.8" fill="#EF4444"/>
-        <circle cx="-10" cy="7" r="2.8" fill="#10B981"/>
-      </g>
-      <!-- Wanted Level Stars -->
-      <g transform="translate(22, 16)">
-        <rect x="0" y="0" width="8" height="8" fill="#F59E0B" stroke="#111214" stroke-width="1.1"/>
-        <rect x="12" y="0" width="8" height="8" fill="#F59E0B" stroke="#111214" stroke-width="1.1"/>
-        <rect x="24" y="0" width="8" height="8" fill="#F59E0B" stroke="#111214" stroke-width="1.1"/>
-        <rect x="36" y="0" width="8" height="8" fill="#EF4444" stroke="#111214" stroke-width="1.1"/>
-        <rect x="48" y="0" width="8" height="8" fill="none" stroke="#111214" stroke-width="1.1"/>
-        <rect x="60" y="0" width="8" height="8" fill="none" stroke="#111214" stroke-width="1.1"/>
-      </g>
-      <text x="22" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#92400E">LIBERTY.NET // 4P WORLD SYNC</text>
-      <text x="236" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="600" fill="#0F766E">RE3 + LIBRW [WASM]</text>
-    </svg>
-  `,
+  ctr: (g, s) => `
+  <svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="cv-ctr-${s}" x1="0" y1="0" x2="360" y2="160" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#38BDF8"/>
+        <stop offset="55%" stop-color="#BAE6FD"/>
+        <stop offset="100%" stop-color="#FED7AA"/>
+      </linearGradient>
+    </defs>
+    <rect x="-4" y="-4" width="368" height="168" fill="url(#cv-ctr-${s})"/>
+    <path d="M-10 132 Q110 74 210 104 T370 68 L370 168 L-10 168 Z" fill="#F97316" stroke="#1B1917" stroke-width="2.8"/>
+    <path d="M-10 144 Q115 92 212 118 T370 88" stroke="#FEF08A" stroke-width="6" stroke-dasharray="14 10"/>
+    <g transform="translate(232, 92) rotate(-14)">
+      <polygon points="0,0 18,-10 18,10" fill="#22C55E" stroke="#1B1917" stroke-width="2"/>
+      <polygon points="20,0 38,-10 38,10" fill="#FACC15" stroke="#1B1917" stroke-width="2"/>
+      <polygon points="40,0 58,-10 58,10" fill="#38BDF8" stroke="#1B1917" stroke-width="2"/>
+    </g>
+    <g transform="translate(140, 86) rotate(-8)">
+      <path d="M-54 -4 C-78 -14 -92 0 -72 8 C-90 14 -68 24 -52 10 Z" fill="#FACC15" stroke="#1B1917" stroke-width="2.2"/>
+      <path d="M-54 0 C-68 -6 -72 4 -56 8 Z" fill="#EF4444"/>
+      <rect x="-48" y="-14" width="96" height="32" rx="12" fill="#0284C7" stroke="#1B1917" stroke-width="2.8"/>
+      <rect x="-24" y="-26" width="44" height="18" rx="8" fill="#FF5A00" stroke="#1B1917" stroke-width="2.5"/>
+      <circle cx="0" cy="-28" r="14" fill="#F97316" stroke="#1B1917" stroke-width="2.6"/>
+      <rect x="2" y="-33" width="12" height="8" rx="4" fill="#FEF08A" stroke="#1B1917" stroke-width="1.8"/>
+      <circle cx="-30" cy="18" r="14" fill="#1B1917"/><circle cx="-30" cy="18" r="6" fill="#FACC15"/>
+      <circle cx="30" cy="18" r="14" fill="#1B1917"/><circle cx="30" cy="18" r="6" fill="#FACC15"/>
+    </g>
+    <g transform="translate(306, 36)">
+      <circle r="15" fill="#FB923C" stroke="#1B1917" stroke-width="2.4"/>
+      <path d="M0 -15 Q8 -24 14 -16 Q6 -12 0 -15Z" fill="#22C55E" stroke="#1B1917" stroke-width="1.8"/>
+    </g>
+    <g transform="translate(26, 20) rotate(-10)">
+      <rect width="36" height="24" rx="4" fill="#FFFFFF" stroke="#1B1917" stroke-width="2.2"/>
+      <rect width="12" height="12" fill="#1B1917"/><rect x="24" width="12" height="12" fill="#1B1917"/>
+      <rect x="12" y="12" width="12" height="12" fill="#1B1917"/>
+    </g>
+  </svg>`,
 
-  gtavc: (game, s) => `
-    <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="bg-vc-${s}" x1="0" y1="0" x2="360" y2="150" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#FCE7F3"/>
-          <stop offset="55%" stop-color="#F5F3FF"/>
-          <stop offset="100%" stop-color="#CFFAFE"/>
-        </linearGradient>
-        <pattern id="grid-vc-${s}" width="16" height="16" patternUnits="userSpaceOnUse">
-          <path d="M 16 0 L 0 0 0 16" stroke="#EC4899" stroke-opacity="0.14" stroke-width="0.7"/>
-          <path d="M 0 8 H 16" stroke="#06B6D4" stroke-opacity="0.10" stroke-width="0.5"/>
-        </pattern>
-      </defs>
-      <rect width="360" height="150" fill="url(#bg-vc-${s})"/>
-      <rect width="360" height="150" fill="url(#grid-vc-${s})"/>
-      <!-- Ocean Drive Coastline & Art Deco Strip -->
-      <path d="M 16 114 Q 112 96, 198 112 T 344 102" stroke="#06B6D4" stroke-width="2" fill="none"/>
-      <path d="M 16 122 Q 116 105, 202 120 T 344 111" stroke="#EC4899" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
-      <g stroke="#111214" stroke-width="1.4">
-        <rect x="26" y="64" width="20" height="44" fill="#F9A8D4"/>
-        <rect x="52" y="48" width="24" height="58" fill="#FFFFFF"/>
-        <line x1="64" y1="36" x2="64" y2="48" stroke="#EC4899" stroke-width="2"/>
-        <rect x="82" y="72" width="18" height="34" fill="#67E8F9"/>
-        <!-- Palm Silhouette -->
-        <path d="M 118 104 Q 124 72 132 54" stroke="#0F766E" stroke-width="2" fill="none"/>
-        <path d="M 132 54 Q 116 48 110 58" stroke="#0F766E" stroke-width="1.6" fill="none"/>
-        <path d="M 132 54 Q 146 46 152 56" stroke="#0F766E" stroke-width="1.6" fill="none"/>
-        <path d="M 132 54 Q 124 40 132 38" stroke="#0F766E" stroke-width="1.6" fill="none"/>
-        <path d="M 132 54 Q 142 58 148 68" stroke="#0F766E" stroke-width="1.6" fill="none"/>
-      </g>
-      <!-- Top-Down Cheetah Sports Coupe Schematic -->
-      <g transform="translate(198, 66) rotate(-14)" stroke="#111214" stroke-width="1.6">
-        <rect x="-32" y="-15" width="64" height="30" rx="6" fill="#EC4899"/>
-        <rect x="-14" y="-11" width="26" height="22" rx="3" fill="#0F172A"/>
-        <line x1="-26" y1="-5" x2="26" y2="-5" stroke="#06B6D4" stroke-width="1.8"/>
-        <line x1="-26" y1="5" x2="26" y2="5" stroke="#06B6D4" stroke-width="1.8"/>
-        <rect x="-24" y="-18" width="11" height="4" fill="#111214"/>
-        <rect x="13" y="-18" width="11" height="4" fill="#111214"/>
-        <rect x="-24" y="14" width="11" height="4" fill="#111214"/>
-        <rect x="13" y="14" width="11" height="4" fill="#111214"/>
-      </g>
-      <!-- Helicopter Rotor & Maverick CAD Schematic -->
-      <g transform="translate(296, 58)">
-        <circle cx="0" cy="0" r="30" stroke="#06B6D4" stroke-width="1.3" stroke-dasharray="3 3"/>
-        <ellipse cx="0" cy="0" rx="8" ry="15" fill="#FFFFFF" stroke="#111214" stroke-width="1.6"/>
-        <rect x="-2.5" y="14" width="5" height="16" fill="#06B6D4" stroke="#111214" stroke-width="1.3"/>
-        <line x1="-28" y1="-22" x2="28" y2="22" stroke="#111214" stroke-width="2"/>
-        <line x1="28" y1="-22" x2="-28" y2="22" stroke="#EC4899" stroke-width="2"/>
-        <circle cx="0" cy="0" r="3.5" fill="#EC4899" stroke="#111214" stroke-width="1.2"/>
-      </g>
-      <!-- 1986 // VICE NET 4P Badge -->
-      <g transform="translate(18, 12)">
-        <rect x="0" y="0" width="114" height="16" fill="#111214"/>
-        <rect x="0" y="0" width="4" height="16" fill="#EC4899"/>
-        <text x="9" y="11" font-family="JetBrains Mono, monospace" font-size="7.8" font-weight="800" fill="#06B6D4">1986 // VICE NET 4P</text>
-      </g>
-      <text x="18" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#BE185D">OCEAN DRIVE // 107 VEH SYNC</text>
-      <text x="234" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#0E7490">REVC + LIBRW [WASM]</text>
-    </svg>
-  `,
+  gta3: (g, s) => `
+  <svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="cv-gta-${s}" x1="0" y1="0" x2="360" y2="160" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#FDE68A"/>
+        <stop offset="60%" stop-color="#FDBA74"/>
+        <stop offset="100%" stop-color="#99F6E4"/>
+      </linearGradient>
+    </defs>
+    <rect x="-4" y="-4" width="368" height="168" fill="url(#cv-gta-${s})"/>
+    <g stroke="#1B1917" stroke-width="2.4" stroke-linejoin="round">
+      <rect x="22" y="64" width="38" height="72" rx="6" fill="#64748B"/>
+      <rect x="68" y="34" width="46" height="102" rx="6" fill="#0D9488"/>
+      <rect x="122" y="52" width="42" height="84" rx="6" fill="#F59E0B"/>
+      <path d="M174 134 L208 48 L242 134 M254 134 L288 48 L322 134" stroke="#E11D48" stroke-width="3.5"/>
+      <path d="M174 102 Q248 56 322 102" stroke="#1B1917" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <rect x="-4" y="126" width="368" height="40" fill="#334155"/>
+    </g>
+    <g transform="translate(216, 114)">
+      <rect x="-42" y="-12" width="84" height="24" rx="8" fill="#FACC15" stroke="#1B1917" stroke-width="2.6"/>
+      <path d="M-24 -12 L-14 -26 H16 L26 -12 Z" fill="#FEF08A" stroke="#1B1917" stroke-width="2.4"/>
+      <rect x="-8" y="-32" width="16" height="7" rx="3" fill="#FFFFFF" stroke="#1B1917" stroke-width="1.8"/>
+      <circle cx="-24" cy="14" r="9" fill="#1B1917"/><circle cx="-24" cy="14" r="3.5" fill="#E2E8F0"/>
+      <circle cx="24" cy="14" r="9" fill="#1B1917"/><circle cx="24" cy="14" r="3.5" fill="#E2E8F0"/>
+    </g>
+    <g transform="translate(230, 18)">
+      <polygon points="10,0 13,7 20,7 14,12 16,19 10,15 4,19 6,12 0,7 7,7" fill="#FACC15" stroke="#1B1917" stroke-width="1.8"/>
+      <polygon transform="translate(26,0)" points="10,0 13,7 20,7 14,12 16,19 10,15 4,19 6,12 0,7 7,7" fill="#FACC15" stroke="#1B1917" stroke-width="1.8"/>
+      <polygon transform="translate(52,0)" points="10,0 13,7 20,7 14,12 16,19 10,15 4,19 6,12 0,7 7,7" fill="#EF4444" stroke="#1B1917" stroke-width="1.8"/>
+      <polygon transform="translate(78,0)" points="10,0 13,7 20,7 14,12 16,19 10,15 4,19 6,12 0,7 7,7" fill="#FFFFFF" stroke="#1B1917" stroke-width="1.8"/>
+    </g>
+  </svg>`,
 
-  emerald: (game, s) => `
-    <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="bg-pkm-${s}" x1="0" y1="0" x2="360" y2="150" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#FEF2F2"/>
-          <stop offset="48%" stop-color="#ECFDF5"/>
-          <stop offset="100%" stop-color="#A7F3D0"/>
-        </linearGradient>
-        <pattern id="grid-pkm-${s}" width="18" height="18" patternUnits="userSpaceOnUse">
-          <path d="M 18 0 L 0 0 0 18" stroke="#065F46" stroke-opacity="0.10" stroke-width="0.7"/>
-        </pattern>
-      </defs>
-      <rect width="360" height="150" fill="url(#bg-pkm-${s})"/>
-      <rect width="360" height="150" fill="url(#grid-pkm-${s})"/>
-      <!-- Classic Crimson/White Pokéball Blueprint -->
-      <g transform="translate(108, 76)">
-        <circle cx="0" cy="0" r="44" stroke="#059669" stroke-width="1.1" stroke-dasharray="4 3" opacity="0.6"/>
-        <path d="M -34 0 A 34 34 0 0 1 34 0 Z" fill="#DC2626" stroke="#111214" stroke-width="1.8"/>
-        <path d="M -34 0 A 34 34 0 0 0 34 0 Z" fill="#FFFFFF" stroke="#111214" stroke-width="1.8"/>
-        <line x1="-34" y1="0" x2="34" y2="0" stroke="#111214" stroke-width="2.6"/>
-        <circle cx="0" cy="0" r="11" fill="#FFFFFF" stroke="#111214" stroke-width="2.2"/>
-        <circle cx="0" cy="0" r="4.8" fill="#10B981" stroke="#111214" stroke-width="1"/>
-        <line x1="0" y1="-52" x2="0" y2="-40" stroke="#DC2626" stroke-width="1.3"/>
-        <line x1="0" y1="40" x2="0" y2="52" stroke="#059669" stroke-width="1.3"/>
-      </g>
-      <!-- Virtual Link Cable Signal Wave -->
-      <g transform="translate(160, 76)">
-        <line x1="0" y1="0" x2="72" y2="0" stroke="#065F46" stroke-width="1.2" stroke-dasharray="3 2"/>
-        <polyline points="6,0 16,-14 26,14 36,-14 46,14 56,-6 66,0" stroke="#059669" stroke-width="2.2" fill="none"/>
-        <rect x="-4" y="-5" width="8" height="10" fill="#111214"/>
-        <rect x="68" y="-5" width="8" height="10" fill="#111214"/>
-      </g>
-      <!-- Faceted Emerald Crystal Geometry -->
-      <g transform="translate(274, 76)">
-        <polygon points="0,-40 28,-16 28,16 0,40 -28,16 -28,-16" fill="#10B981" stroke="#111214" stroke-width="1.8"/>
-        <polygon points="0,-40 28,-16 15,-10 0,-24" fill="#34D399"/>
-        <polygon points="0,40 -28,16 -15,10 0,24" fill="#047857"/>
-        <polygon points="0,-24 15,-10 15,10 0,24 -15,10 -15,-10" fill="#6EE7B7" stroke="#111214" stroke-width="1.4"/>
-        <line x1="0" y1="-40" x2="0" y2="-24" stroke="#111214" stroke-width="1.2"/>
-        <line x1="28" y1="-16" x2="15" y2="-10" stroke="#111214" stroke-width="1.2"/>
-        <line x1="28" y1="16" x2="15" y2="10" stroke="#111214" stroke-width="1.2"/>
-        <line x1="0" y1="40" x2="0" y2="24" stroke="#111214" stroke-width="1.2"/>
-        <line x1="-28" y1="16" x2="-15" y2="10" stroke="#111214" stroke-width="1.2"/>
-        <line x1="-28" y1="-16" x2="-15" y2="-10" stroke="#111214" stroke-width="1.2"/>
-      </g>
-      <text x="18" y="18" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#991B1B">HOENN.GBA // LINK RELAY</text>
-      <text x="230" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#065F46">TRADE / BATTLE [ONLINE]</text>
-    </svg>
-  `,
+  emerald: (g, s) => `
+  <svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="cv-pkm-${s}" x1="0" y1="0" x2="360" y2="160" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#A7F3D0"/>
+        <stop offset="55%" stop-color="#34D399"/>
+        <stop offset="100%" stop-color="#059669"/>
+      </linearGradient>
+    </defs>
+    <rect x="-4" y="-4" width="368" height="168" fill="url(#cv-pkm-${s})"/>
+    <path d="M-10 42 Q90 12 180 54 T370 36" stroke="#FEF08A" stroke-width="8" stroke-linecap="round" opacity="0.7"/>
+    <g transform="translate(114, 84)">
+      <circle r="44" fill="#FFFFFF" stroke="#1B1917" stroke-width="3.2"/>
+      <path d="M-44 0 A44 44 0 0 1 44 0 Z" fill="#EF4444" stroke="#1B1917" stroke-width="3.2"/>
+      <line x1="-44" y1="0" x2="44" y2="0" stroke="#1B1917" stroke-width="5"/>
+      <circle r="14" fill="#FFFFFF" stroke="#1B1917" stroke-width="3.2"/>
+      <circle r="6.5" fill="#10B981" stroke="#1B1917" stroke-width="2"/>
+      <ellipse cx="-16" cy="-22" rx="10" ry="5" transform="rotate(-24 -16 -22)" fill="#FFFFFF" opacity="0.5"/>
+    </g>
+    <g transform="translate(256, 82)">
+      <polygon points="0,-48 36,-18 36,18 0,48 -36,18 -36,-18" fill="#10B981" stroke="#1B1917" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="0,-48 36,-18 16,-10 0,-28" fill="#6EE7B7"/>
+      <polygon points="0,-28 18,-10 18,10 0,28 -18,10 -18,-10" fill="#A7F3D0" stroke="#1B1917" stroke-width="2"/>
+      <path d="M44 -34 L48 -44 L52 -34 L62 -30 L52 -26 L48 -16 L44 -26 L34 -30 Z" fill="#FEF08A" stroke="#1B1917" stroke-width="1.6"/>
+    </g>
+    <polyline points="164,84 176,72 186,94 198,74 210,84" stroke="#FEF08A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
 
-  metalslug: (game, s) => `
-    <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="bg-msl-${s}" x1="0" y1="0" x2="360" y2="150" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#FEF3C7"/>
-          <stop offset="55%" stop-color="#ECFCCB"/>
-          <stop offset="100%" stop-color="#FFEDD5"/>
-        </linearGradient>
-        <pattern id="grid-msl-${s}" width="16" height="16" patternUnits="userSpaceOnUse">
-          <path d="M 16 0 L 0 0 0 16" stroke="#3F6212" stroke-opacity="0.10" stroke-width="0.7"/>
-        </pattern>
-      </defs>
-      <rect width="360" height="150" fill="url(#bg-msl-${s})"/>
-      <rect width="360" height="150" fill="url(#grid-msl-${s})"/>
-      <!-- SV-001 Tank Orthographic Blueprint -->
-      <g transform="translate(52, 42)" stroke="#111214" stroke-width="1.7">
-        <!-- Main Cannon Barrel (seated solidly into turret dome) -->
-        <rect x="76" y="19" width="62" height="9" fill="#EA580C"/>
-        <rect x="135" y="16" width="11" height="15" fill="#111214"/>
-        <!-- Commander Hatch (seated flush onto turret dome) -->
-        <rect x="47" y="10" width="22" height="9" fill="#3F6212"/>
-        <!-- Turret Dome -->
-        <path d="M 32 34 C 32 10, 88 10, 92 34 Z" fill="#A3B18A"/>
-        <!-- Gun Mantlet Collar -->
-        <rect x="83" y="17" width="8" height="13" rx="2" fill="#3F6212"/>
-        <!-- Armored Chassis -->
-        <path d="M 16 34 L 106 34 L 116 54 L 10 54 Z" fill="#C7D1B3"/>
-        <rect x="28" y="40" width="14" height="8" fill="#FACC15"/>
-        <text x="48" y="47" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#111214" stroke="none" font-weight="800">SV-001</text>
-        <!-- Caterpillar Track Assembly -->
-        <rect x="6" y="54" width="114" height="24" rx="12" fill="#475569" stroke-width="2"/>
-        <circle cx="22" cy="66" r="7" fill="#CBD5E1" stroke-width="1.5"/>
-        <circle cx="44" cy="66" r="7" fill="#CBD5E1" stroke-width="1.5"/>
-        <circle cx="66" cy="66" r="7" fill="#CBD5E1" stroke-width="1.5"/>
-        <circle cx="88" cy="66" r="7" fill="#CBD5E1" stroke-width="1.5"/>
-        <circle cx="106" cy="66" r="6" fill="#EA580C"/>
-      </g>
-      <!-- Ballistic Shell Trajectory + Crimson Crosshair -->
-      <path d="M 202 65 Q 254 28 302 74" stroke="#EA580C" stroke-width="1.8" stroke-dasharray="4 3"/>
-      <g transform="translate(304, 76)">
-        <circle cx="0" cy="0" r="20" stroke="#DC2626" stroke-width="1.6"/>
-        <circle cx="0" cy="0" r="9" fill="#F97316" stroke="#111214" stroke-width="1.3"/>
-        <line x1="-26" y1="0" x2="26" y2="0" stroke="#DC2626" stroke-width="1.2"/>
-        <line x1="0" y1="-26" x2="0" y2="26" stroke="#DC2626" stroke-width="1.2"/>
-      </g>
-      <!-- Anthology Indicators -->
-      <g transform="translate(18, 12)">
-        <rect x="0" y="0" width="22" height="14" fill="#3F6212"/>
-        <text x="4" y="10" font-family="JetBrains Mono, monospace" font-size="8" fill="#FEF08A" font-weight="700">M1</text>
-        <rect x="26" y="0" width="22" height="14" fill="#EA580C"/>
-        <text x="30" y="10" font-family="JetBrains Mono, monospace" font-size="8" fill="#FFFFFF" font-weight="700">M2</text>
-        <rect x="52" y="0" width="22" height="14" fill="#DC2626"/>
-        <text x="56" y="10" font-family="JetBrains Mono, monospace" font-size="8" fill="#FFFFFF" font-weight="700">M3</text>
-      </g>
-      <text x="206" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#9A3412">LOCKSTEP 60FPS // FBNEO</text>
-    </svg>
-  `,
+  metalslug: (g, s) => `
+  <svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="cv-msl-${s}" x1="0" y1="0" x2="360" y2="160" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#FEF3C7"/>
+        <stop offset="60%" stop-color="#FDE68A"/>
+        <stop offset="100%" stop-color="#FB923C"/>
+      </linearGradient>
+    </defs>
+    <rect x="-4" y="-4" width="368" height="168" fill="url(#cv-msl-${s})"/>
+    <path d="M-4 128 Q90 96 190 126 T364 116 V168 H-4 Z" fill="#D97706" stroke="#1B1917" stroke-width="2.4"/>
+    <g transform="translate(52, 46)" stroke="#1B1917" stroke-width="2.6" stroke-linejoin="round">
+      <rect x="86" y="18" width="66" height="14" rx="5" fill="#F97316"/>
+      <rect x="144" y="13" width="14" height="24" rx="4" fill="#1B1917"/>
+      <path d="M26 42 C26 6 94 6 98 42 Z" fill="#84CC16"/>
+      <rect x="46" y="6" width="26" height="12" rx="4" fill="#4D7C0F"/>
+      <rect x="14" y="42" width="100" height="24" rx="8" fill="#BEF264"/>
+      <rect x="6" y="62" width="118" height="28" rx="14" fill="#334155"/>
+      <circle cx="26" cy="76" r="8" fill="#FACC15"/>
+      <circle cx="52" cy="76" r="8" fill="#FACC15"/>
+      <circle cx="78" cy="76" r="8" fill="#FACC15"/>
+      <circle cx="104" cy="76" r="8" fill="#FACC15"/>
+    </g>
+    <g transform="translate(264, 68)">
+      <polygon points="0,-34 10,-12 34,-18 18,2 34,22 10,14 0,34 -10,14 -34,22 -18,2 -34,-18 -10,-12" fill="#EF4444" stroke="#1B1917" stroke-width="2.4"/>
+      <polygon points="0,-18 6,-6 18,-8 10,2 18,12 6,8 0,18 -6,8 -18,12 -10,2 -18,-8 -6,-6" fill="#FEF08A"/>
+      <text x="0" y="4" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-size="11" font-weight="800" fill="#1B1917">POW!</text>
+    </g>
+  </svg>`,
 
-  brotato: (game, s) => `
-    <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="bg-brt-${s}" x1="0" y1="0" x2="360" y2="150" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#F5F3FF"/>
-          <stop offset="55%" stop-color="#EDE9FE"/>
-          <stop offset="100%" stop-color="#FEF3C7"/>
-        </linearGradient>
-        <pattern id="grid-brt-${s}" width="18" height="18" patternUnits="userSpaceOnUse">
-          <path d="M 18 0 L 0 0 0 18" stroke="#5B21B6" stroke-opacity="0.10" stroke-width="0.7"/>
-        </pattern>
-      </defs>
-      <rect width="360" height="150" fill="url(#bg-brt-${s})"/>
-      <rect width="360" height="150" fill="url(#grid-brt-${s})"/>
-      <!-- Arena Tactical Wave Radar -->
-      <g transform="translate(180, 76)">
-        <circle cx="0" cy="0" r="56" stroke="#7C3AED" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.65"/>
-        <circle cx="0" cy="0" r="38" stroke="#6D28D9" stroke-width="1.4"/>
-        <circle cx="0" cy="0" r="22" stroke="#8B5CF6" stroke-width="1" opacity="0.55"/>
-        <!-- 6 Orbital Weapon Vectors -->
-        <line x1="-56" y1="0" x2="-24" y2="0" stroke="#7C3AED" stroke-width="1.4"/>
-        <line x1="24" y1="0" x2="56" y2="0" stroke="#7C3AED" stroke-width="1.4"/>
-        <line x1="-40" y1="-40" x2="-18" y2="-18" stroke="#7C3AED" stroke-width="1.4"/>
-        <line x1="18" y1="18" x2="40" y2="40" stroke="#7C3AED" stroke-width="1.4"/>
-        <line x1="40" y1="-40" x2="18" y2="-18" stroke="#7C3AED" stroke-width="1.4"/>
-        <line x1="-18" y1="18" x2="-40" y2="40" stroke="#7C3AED" stroke-width="1.4"/>
-        <!-- 6 Floating Weapon Pods -->
-        <rect x="-44" y="-4" width="12" height="8" fill="#0EA5E9" stroke="#111214" stroke-width="1.4"/>
-        <rect x="32" y="-4" width="12" height="8" fill="#0EA5E9" stroke="#111214" stroke-width="1.4"/>
-        <rect x="-32" y="-32" width="10" height="10" fill="#F97316" stroke="#111214" stroke-width="1.3"/>
-        <rect x="22" y="-32" width="10" height="10" fill="#10B981" stroke="#111214" stroke-width="1.3"/>
-        <rect x="-32" y="22" width="10" height="10" fill="#10B981" stroke="#111214" stroke-width="1.3"/>
-        <rect x="22" y="22" width="10" height="10" fill="#F97316" stroke="#111214" stroke-width="1.3"/>
-        <!-- Central Potato Geometric Core -->
-        <ellipse cx="0" cy="0" rx="15" ry="18" fill="#F59E0B" stroke="#111214" stroke-width="2"/>
-        <ellipse cx="-4" cy="-6" rx="5" ry="6" fill="#FDE68A" opacity="0.55"/>
-        <circle cx="-5" cy="-3" r="2.2" fill="#111214"/>
-        <circle cx="5" cy="-3" r="2.2" fill="#111214"/>
-        <line x1="-4" y1="5" x2="4" y2="5" stroke="#111214" stroke-width="1.8"/>
-      </g>
-      <!-- Incoming Alien Swarm Blips -->
-      <g>
-        <rect x="52" y="42" width="7" height="7" fill="#DB2777" stroke="#111214" stroke-width="1"/>
-        <rect x="66" y="54" width="6" height="6" fill="#7C3AED" stroke="#111214" stroke-width="1"/>
-        <rect x="44" y="94" width="7" height="7" fill="#DB2777" stroke="#111214" stroke-width="1"/>
-        <rect x="294" y="38" width="7" height="7" fill="#7C3AED" stroke="#111214" stroke-width="1"/>
-        <rect x="308" y="88" width="7" height="7" fill="#DB2777" stroke="#111214" stroke-width="1"/>
-        <rect x="284" y="106" width="6" height="6" fill="#7C3AED" stroke="#111214" stroke-width="1"/>
-      </g>
-      <text x="18" y="18" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#5B21B6">WAVE.SECTOR // 6-SLOT ORBIT</text>
-      <text x="234" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#92400E">SQUAD 1–4P // STEAM SAVE</text>
-    </svg>
-  `,
+  brotato: (g, s) => `
+  <svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="cv-brt-${s}" x1="0" y1="0" x2="360" y2="160" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#DDD6FE"/>
+        <stop offset="55%" stop-color="#A78BFA"/>
+        <stop offset="100%" stop-color="#7C3AED"/>
+      </linearGradient>
+    </defs>
+    <rect x="-4" y="-4" width="368" height="168" fill="url(#cv-brt-${s})"/>
+    <circle cx="180" cy="82" r="58" stroke="#FEF08A" stroke-width="2.5" stroke-dasharray="8 6"/>
+    <g stroke="#1B1917" stroke-width="2.2">
+      <rect x="106" y="72" width="24" height="14" rx="5" fill="#38BDF8"/>
+      <rect x="230" y="72" width="24" height="14" rx="5" fill="#38BDF8"/>
+      <rect x="130" y="24" width="22" height="14" rx="5" transform="rotate(35 141 31)" fill="#FB923C"/>
+      <rect x="208" y="24" width="22" height="14" rx="5" transform="rotate(-35 219 31)" fill="#34D399"/>
+      <rect x="130" y="120" width="22" height="14" rx="5" transform="rotate(-35 141 127)" fill="#34D399"/>
+      <rect x="208" y="120" width="22" height="14" rx="5" transform="rotate(35 219 127)" fill="#FB923C"/>
+    </g>
+    <g transform="translate(180, 82)">
+      <ellipse rx="28" ry="34" fill="#F59E0B" stroke="#1B1917" stroke-width="3.2"/>
+      <ellipse cx="-8" cy="-12" rx="8" ry="10" fill="#FDE68A" opacity="0.6"/>
+      <path d="M-26 -10 Q0 -18 26 -10 L27 -2 Q0 -10 -27 -2 Z" fill="#EF4444" stroke="#1B1917" stroke-width="2"/>
+      <circle cx="-9" cy="2" r="3.8" fill="#1B1917"/>
+      <circle cx="9" cy="2" r="3.8" fill="#1B1917"/>
+      <path d="M-6 13 Q0 18 6 13" stroke="#1B1917" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(48, 48)">
+      <circle r="14" fill="#F472B6" stroke="#1B1917" stroke-width="2.4"/>
+      <circle cx="-4" cy="-2" r="2.5" fill="#1B1917"/><circle cx="4" cy="-2" r="2.5" fill="#1B1917"/>
+    </g>
+    <g transform="translate(312, 112)">
+      <circle r="16" fill="#4ADE80" stroke="#1B1917" stroke-width="2.4"/>
+      <circle cx="-4" cy="-2" r="2.5" fill="#1B1917"/><circle cx="4" cy="-2" r="2.5" fill="#1B1917"/>
+    </g>
+  </svg>`,
 
-  tetris: (game, s) => `
-    <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="bg-tet-${s}" x1="0" y1="0" x2="360" y2="150" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#E0F2FE"/>
-          <stop offset="55%" stop-color="#F0F9FF"/>
-          <stop offset="100%" stop-color="#FCE7F3"/>
-        </linearGradient>
-        <pattern id="grid-tet-${s}" width="16" height="16" patternUnits="userSpaceOnUse">
-          <path d="M 16 0 L 0 0 0 16" stroke="#0369A1" stroke-opacity="0.10" stroke-width="0.7"/>
-        </pattern>
-      </defs>
-      <rect width="360" height="150" fill="url(#bg-tet-${s})"/>
-      <rect width="360" height="150" fill="url(#grid-tet-${s})"/>
-      <!-- Precision Matrix Playfield Frame -->
-      <g transform="translate(108, 16)">
-        <rect x="0" y="0" width="144" height="118" fill="#FFFFFF" stroke="#111214" stroke-width="1.8"/>
-        <!-- Ghost Drop Projection Lines -->
-        <line x1="54" y1="44" x2="54" y2="82" stroke="#9333EA" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.55"/>
-        <line x1="90" y1="44" x2="90" y2="82" stroke="#9333EA" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.55"/>
-        <!-- Active Falling Purple T-Tetromino -->
-        <g fill="#9333EA" stroke="#111214" stroke-width="1.6">
-          <rect x="54" y="12" width="18" height="18"/>
-          <rect x="36" y="30" width="18" height="18"/>
-          <rect x="54" y="30" width="18" height="18"/>
-          <rect x="72" y="30" width="18" height="18"/>
-        </g>
-        <!-- Ghost Outline at Bottom -->
-        <g fill="rgba(147,51,234,0.12)" stroke="#9333EA" stroke-width="1.2" stroke-dasharray="3 2">
-          <rect x="54" y="64" width="18" height="18"/>
-          <rect x="36" y="82" width="18" height="18"/>
-          <rect x="54" y="82" width="18" height="18"/>
-          <rect x="72" y="82" width="18" height="18"/>
-        </g>
-        <!-- Stacked Classic Multi-Color Blocks -->
-        <g stroke="#111214" stroke-width="1.5">
-          <!-- Orange L -->
-          <rect x="0" y="100" width="18" height="18" fill="#F97316"/>
-          <rect x="18" y="100" width="18" height="18" fill="#F97316"/>
-          <rect x="0" y="82" width="18" height="18" fill="#F97316"/>
-          <!-- Green S / Blue J -->
-          <rect x="36" y="100" width="18" height="18" fill="#2563EB"/>
-          <rect x="72" y="100" width="18" height="18" fill="#16A34A"/>
-          <rect x="90" y="100" width="18" height="18" fill="#16A34A"/>
-          <rect x="108" y="100" width="18" height="18" fill="#E11D48"/>
-          <rect x="108" y="82" width="18" height="18" fill="#E11D48"/>
-          <!-- Cyan I-Piece -->
-          <rect x="126" y="100" width="18" height="18" fill="#06B6D4"/>
-          <rect x="126" y="82" width="18" height="18" fill="#06B6D4"/>
-          <rect x="126" y="64" width="18" height="18" fill="#06B6D4"/>
-          <rect x="126" y="46" width="18" height="18" fill="#06B6D4"/>
-        </g>
-      </g>
-      <!-- Side Hold & Next Readout Boxes -->
-      <g transform="translate(26, 26)">
-        <rect x="0" y="0" width="58" height="44" stroke="#111214" stroke-width="1.2" fill="#FFFFFF"/>
-        <text x="6" y="12" font-family="JetBrains Mono, monospace" font-size="7" font-weight="700" fill="#0369A1">HOLD</text>
-        <rect x="14" y="19" width="11" height="11" fill="#E11D48" stroke="#111214" stroke-width="1.2"/>
-        <rect x="25" y="19" width="11" height="11" fill="#E11D48" stroke="#111214" stroke-width="1.2"/>
-        <rect x="25" y="30" width="11" height="11" fill="#E11D48" stroke="#111214" stroke-width="1.2"/>
-        <rect x="36" y="30" width="11" height="11" fill="#E11D48" stroke="#111214" stroke-width="1.2"/>
-      </g>
-      <g transform="translate(274, 26)">
-        <rect x="0" y="0" width="60" height="58" stroke="#111214" stroke-width="1.2" fill="#FFFFFF"/>
-        <text x="6" y="12" font-family="JetBrains Mono, monospace" font-size="7" font-weight="700" fill="#0369A1">NEXT</text>
-        <rect x="12" y="22" width="36" height="9" fill="#06B6D4" stroke="#111214" stroke-width="1.1"/>
-        <rect x="18" y="38" width="12" height="12" fill="#EAB308" stroke="#111214" stroke-width="1.1"/>
-        <rect x="30" y="38" width="12" height="12" fill="#EAB308" stroke="#111214" stroke-width="1.1"/>
-      </g>
-      <text x="26" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#0369A1">MATRIX 10x20 // SRS</text>
-      <text x="266" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#BE123C">VS.ONLINE</text>
-    </svg>
-  `,
+  tetris: (g, s) => `
+  <svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="cv-tet-${s}" x1="0" y1="0" x2="360" y2="160" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#E0F2FE"/>
+        <stop offset="60%" stop-color="#7DD3FC"/>
+        <stop offset="100%" stop-color="#0284C7"/>
+      </linearGradient>
+    </defs>
+    <rect x="-4" y="-4" width="368" height="168" fill="url(#cv-tet-${s})"/>
+    <rect x="98" y="14" width="164" height="132" rx="14" fill="#FFFDF9" stroke="#1B1917" stroke-width="3"/>
+    <g transform="translate(152, 26)" stroke="#1B1917" stroke-width="2.4">
+      <rect x="20" y="0" width="20" height="20" rx="5" fill="#A855F7"/>
+      <rect x="0" y="20" width="20" height="20" rx="5" fill="#A855F7"/>
+      <rect x="20" y="20" width="20" height="20" rx="5" fill="#A855F7"/>
+      <rect x="40" y="20" width="20" height="20" rx="5" fill="#A855F7"/>
+    </g>
+    <g transform="translate(110, 96)" stroke="#1B1917" stroke-width="2.2">
+      <rect x="0" y="20" width="20" height="20" rx="5" fill="#F97316"/>
+      <rect x="20" y="20" width="20" height="20" rx="5" fill="#F97316"/>
+      <rect x="0" y="0" width="20" height="20" rx="5" fill="#F97316"/>
+      <rect x="40" y="20" width="20" height="20" rx="5" fill="#3B82F6"/>
+      <rect x="60" y="20" width="20" height="20" rx="5" fill="#22C55E"/>
+      <rect x="80" y="20" width="20" height="20" rx="5" fill="#22C55E"/>
+      <rect x="100" y="20" width="20" height="20" rx="5" fill="#F43F5E"/>
+      <rect x="100" y="0" width="20" height="20" rx="5" fill="#F43F5E"/>
+      <rect x="120" y="20" width="20" height="20" rx="5" fill="#06B6D4"/>
+      <rect x="120" y="0" width="20" height="20" rx="5" fill="#06B6D4"/>
+      <rect x="120" y="-20" width="20" height="20" rx="5" fill="#06B6D4"/>
+      <rect x="120" y="-40" width="20" height="20" rx="5" fill="#06B6D4"/>
+    </g>
+    <g transform="translate(18, 42) rotate(-10)">
+      <rect width="68" height="30" rx="12" fill="#FACC15" stroke="#1B1917" stroke-width="2.4"/>
+      <text x="34" y="19" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-size="11" font-weight="800" fill="#1B1917">TETRIS!</text>
+    </g>
+  </svg>`,
 
-  nfsu2: (game, s) => `
-    <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="bg-nfs-${s}" x1="0" y1="0" x2="360" y2="150" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#ECFEFF"/>
-          <stop offset="55%" stop-color="#CFFAFE"/>
-          <stop offset="100%" stop-color="#F3E8FF"/>
-        </linearGradient>
-        <pattern id="grid-nfs-${s}" width="16" height="16" patternUnits="userSpaceOnUse">
-          <path d="M 16 0 L 0 0 0 16" stroke="#155E75" stroke-opacity="0.11" stroke-width="0.7"/>
-        </pattern>
-      </defs>
-      <rect width="360" height="150" fill="url(#bg-nfs-${s})"/>
-      <rect width="360" height="150" fill="url(#grid-nfs-${s})"/>
-      <!-- Bayview Street Tuner Coupe -->
-      <g transform="translate(26, 46)" stroke="#111214" stroke-width="1.8">
-        <!-- Rear-Swept GT Wing (angled back & mounted flush to rear deck) -->
-        <line x1="25" y1="31" x2="18" y2="12" stroke="#111214" stroke-width="2"/>
-        <line x1="36" y1="29" x2="29" y2="13" stroke="#111214" stroke-width="2"/>
-        <polygon points="10,9 35,13 34,16 11,13" fill="#9333EA" stroke="#111214" stroke-width="1.3"/>
-        <line x1="10" y1="7" x2="12" y2="16" stroke="#9333EA" stroke-width="2.2"/>
-        <!-- Body Silhouette (Nitrous Cyan) -->
-        <path d="M 22 50 L 18 32 L 42 26 L 78 10 L 138 10 L 178 28 L 224 34 L 234 48 L 226 54 L 22 54 Z" fill="#06B6D4"/>
-        <!-- Tinted Cabin Window -->
-        <path d="M 60 26 L 84 14 L 134 14 L 160 26 Z" fill="#3B0764" stroke="#111214" stroke-width="1.4"/>
-        <!-- Racing Stripe & Vinyl -->
-        <line x1="68" y1="48" x2="168" y2="48" stroke="#FACC15" stroke-width="2.2"/>
-        <line x1="22" y1="38" x2="220" y2="38" stroke="#FFFFFF" stroke-dasharray="6 3" stroke-width="1.4" opacity="0.8"/>
-        <!-- Front & Rear Alloy Wheels + Red Brake Calipers -->
-        <circle cx="56" cy="54" r="16" fill="#1E293B" stroke-width="2.2"/>
-        <circle cx="56" cy="54" r="9" fill="#E2E8F0" stroke-width="1.3"/>
-        <circle cx="56" cy="54" r="3.5" fill="#EF4444" stroke="none"/>
-        <circle cx="186" cy="54" r="16" fill="#1E293B" stroke-width="2.2"/>
-        <circle cx="186" cy="54" r="9" fill="#E2E8F0" stroke-width="1.3"/>
-        <circle cx="186" cy="54" r="3.5" fill="#EF4444" stroke="none"/>
-        <!-- Neon Underglow Strip -->
-        <line x1="74" y1="68" x2="168" y2="68" stroke="#EC4899" stroke-width="3.6"/>
-      </g>
-      <!-- RPM Tachometer Blueprint -->
-      <g transform="translate(306, 76)">
-        <circle cx="0" cy="0" r="32" fill="#FFFFFF" stroke="#0891B2" stroke-width="1.4" stroke-dasharray="3 2"/>
-        <path d="M -24 14 A 27 27 0 1 1 24 14" stroke="#111214" stroke-width="2"/>
-        <path d="M 16 -22 A 27 27 0 0 1 24 14" stroke="#EF4444" stroke-width="3.6"/>
-        <line x1="0" y1="0" x2="18" y2="-14" stroke="#9333EA" stroke-width="2.4"/>
-        <circle cx="0" cy="0" r="4" fill="#06B6D4" stroke="#111214" stroke-width="1.5"/>
-        <text x="-16" y="22" font-family="JetBrains Mono, monospace" font-size="7" font-weight="700" fill="#155E75">RPM x1K</text>
-      </g>
-      <text x="18" y="18" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#155E75">RECOMP // X86 → C → WASM</text>
-      <text x="18" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#7E22CE">PIPELINE: D3D9 → WEBGPU</text>
-    </svg>
-  `,
+  nfsu2: (g, s) => `
+  <svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="cv-nfs-${s}" x1="0" y1="0" x2="360" y2="160" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#1E1B4B"/>
+        <stop offset="55%" stop-color="#312E81"/>
+        <stop offset="100%" stop-color="#0891B2"/>
+      </linearGradient>
+    </defs>
+    <rect x="-4" y="-4" width="368" height="168" fill="url(#cv-nfs-${s})"/>
+    <circle cx="290" cy="48" r="28" fill="#F43F5E" stroke="#1B1917" stroke-width="2.4"/>
+    <line x1="20" y1="40" x2="120" y2="40" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>
+    <line x1="50" y1="54" x2="160" y2="54" stroke="#E879F9" stroke-width="3" stroke-linecap="round"/>
+    <g transform="translate(46, 56)">
+      <ellipse cx="132" cy="64" rx="92" ry="12" fill="#EC4899" opacity="0.7"/>
+      <path d="M12 40 C-18 32 -28 46 -8 52 C-24 58 -6 66 14 54 Z" fill="#38BDF8" stroke="#1B1917" stroke-width="2"/>
+      <polygon points="10,14 40,18 38,24 12,20" fill="#A855F7" stroke="#1B1917" stroke-width="2.2"/>
+      <path d="M22 54 L18 34 L48 26 L88 8 L156 8 L198 28 L244 34 L254 50 L242 58 L22 58 Z" fill="#06B6D4" stroke="#1B1917" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M68 28 L94 14 L150 14 L178 28 Z" fill="#FEF08A" stroke="#1B1917" stroke-width="2.2"/>
+      <circle cx="66" cy="56" r="18" fill="#1B1917"/><circle cx="66" cy="56" r="9" fill="#FACC15"/>
+      <circle cx="204" cy="56" r="18" fill="#1B1917"/><circle cx="204" cy="56" r="9" fill="#FACC15"/>
+    </g>
+  </svg>`,
 
-  marioparty3: (game, s) => `
-    <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="bg-mp3-${s}" x1="0" y1="0" x2="360" y2="150" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#DBEAFE"/>
-          <stop offset="55%" stop-color="#FEF9C3"/>
-          <stop offset="100%" stop-color="#FEE2E2"/>
-        </linearGradient>
-        <pattern id="grid-mp3-${s}" width="18" height="18" patternUnits="userSpaceOnUse">
-          <path d="M 18 0 L 0 0 0 18" stroke="#1D4ED8" stroke-opacity="0.10" stroke-width="0.7"/>
-        </pattern>
-      </defs>
-      <rect width="360" height="150" fill="url(#bg-mp3-${s})"/>
-      <rect width="360" height="150" fill="url(#grid-mp3-${s})"/>
-      <!-- Board Space Path Spline & Authentic Colored Spaces -->
-      <path d="M 28 112 C 62 112, 74 96, 110 96 C 148 96, 166 116, 206 112 C 244 108, 258 84, 294 84 L 332 84"
-            stroke="#1D4ED8" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.65"/>
-      <g stroke="#111214" stroke-width="1.5">
-        <circle cx="42" cy="111" r="6" fill="#2563EB"/>
-        <circle cx="78" cy="102" r="6" fill="#2563EB"/>
-        <circle cx="116" cy="96" r="6" fill="#16A34A"/>
-        <circle cx="158" cy="106" r="6" fill="#2563EB"/>
-        <circle cx="204" cy="112" r="6" fill="#DC2626"/>
-        <circle cx="250" cy="96" r="6" fill="#2563EB"/>
-        <circle cx="294" cy="84" r="8" fill="#FACC15"/>
-      </g>
-      <!-- Isometric Dice Block -->
-      <g transform="translate(106, 54)" stroke="#111214" stroke-width="1.7">
-        <polygon points="0,-28 28,-14 28,16 0,30 -28,16 -28,-14" fill="#FFFFFF"/>
-        <polygon points="0,-28 28,-14 0,0 -28,-14" fill="#FACC15"/>
-        <polygon points="-28,-14 0,0 0,30 -28,16" fill="#EFF6FF"/>
-        <polygon points="28,-14 0,0 0,30 28,16" fill="#FEE2E2"/>
-        <text x="-6" y="-10" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800" fill="#111214" stroke="none">10</text>
-        <text x="-18" y="14" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="800" fill="#1D4ED8" stroke="none">6</text>
-        <text x="10" y="14" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="800" fill="#DC2626" stroke="none">3</text>
-        <path d="M -38 -18 L -38 -26 L -30 -26" stroke="#2563EB" stroke-width="1.4"/>
-        <path d="M 38 -18 L 38 -26 L 30 -26" stroke="#DC2626" stroke-width="1.4"/>
-      </g>
-      <!-- Millennium Star -->
-      <g transform="translate(248, 52)">
-        <circle cx="0" cy="0" r="32" stroke="#EAB308" stroke-width="1.3" stroke-dasharray="3 3"/>
-        <polygon points="0,-26 7,-8 26,-8 11,4 16,22 0,11 -16,22 -11,4 -26,-8 -7,-8"
-                 fill="#FACC15" stroke="#111214" stroke-width="1.8" stroke-linejoin="miter"/>
-        <circle cx="-4" cy="-2" r="1.9" fill="#111214"/>
-        <circle cx="4" cy="-2" r="1.9" fill="#111214"/>
-        <line x1="-40" y1="0" x2="-28" y2="0" stroke="#DC2626" stroke-width="1.3"/>
-        <line x1="28" y1="0" x2="40" y2="0" stroke="#2563EB" stroke-width="1.3"/>
-      </g>
-      <!-- 4P Classic N64 Color Slot Indicators -->
-      <g transform="translate(18, 12)">
-        <rect x="0" y="0" width="18" height="13" fill="#DC2626"/>
-        <text x="3.5" y="9.5" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#FFFFFF" font-weight="700">P1</text>
-        <rect x="22" y="0" width="18" height="13" fill="#2563EB"/>
-        <text x="25.5" y="9.5" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#FFFFFF" font-weight="700">P2</text>
-        <rect x="44" y="0" width="18" height="13" fill="#16A34A"/>
-        <text x="47.5" y="9.5" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#FFFFFF" font-weight="700">P3</text>
-        <rect x="66" y="0" width="18" height="13" fill="#EAB308"/>
-        <text x="69.5" y="9.5" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#111214" font-weight="800">P4</text>
-      </g>
-      <text x="18" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#1D4ED8">N64 // 4P STAR LOCKSTEP</text>
-      <text x="226" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#B91C1C">MUPEN64 [WEBGL2]</text>
-    </svg>
-  `,
+  marioparty3: (g, s) => `
+  <svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="cv-mp3-${s}" x1="0" y1="0" x2="360" y2="160" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#60A5FA"/>
+        <stop offset="60%" stop-color="#93C5FD"/>
+        <stop offset="100%" stop-color="#FEF08A"/>
+      </linearGradient>
+    </defs>
+    <rect x="-4" y="-4" width="368" height="168" fill="url(#cv-mp3-${s})"/>
+    <path d="M20 124 Q100 94 180 120 T340 100" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="52" cy="116" r="11" fill="#2563EB" stroke="#1B1917" stroke-width="2.4"/>
+    <circle cx="116" cy="108" r="11" fill="#22C55E" stroke="#1B1917" stroke-width="2.4"/>
+    <circle cx="184" cy="120" r="11" fill="#EF4444" stroke="#1B1917" stroke-width="2.4"/>
+    <circle cx="252" cy="116" r="11" fill="#2563EB" stroke="#1B1917" stroke-width="2.4"/>
+    <circle cx="314" cy="102" r="13" fill="#FACC15" stroke="#1B1917" stroke-width="2.4"/>
+    <g transform="translate(114, 58)" stroke="#1B1917" stroke-width="2.6" stroke-linejoin="round">
+      <polygon points="0,-32 32,-16 32,18 0,34 -32,18 -32,-16" fill="#FFFFFF"/>
+      <polygon points="0,-32 32,-16 0,0 -32,-16" fill="#FACC15"/>
+      <polygon points="-32,-16 0,0 0,34 -32,18" fill="#DBEAFE"/>
+      <polygon points="32,-16 0,0 0,34 32,18" fill="#FEE2E2"/>
+      <text x="-8" y="-11" font-family="Bricolage Grotesque, sans-serif" font-size="13" font-weight="800" fill="#1B1917" stroke="none">10</text>
+    </g>
+    <g transform="translate(244, 56)">
+      <polygon points="0,-36 10,-12 36,-12 16,4 22,30 0,15 -22,30 -16,4 -36,-12 -10,-12" fill="#FACC15" stroke="#1B1917" stroke-width="2.8" stroke-linejoin="round"/>
+      <circle cx="-6" cy="-2" r="3" fill="#1B1917"/>
+      <circle cx="6" cy="-2" r="3" fill="#1B1917"/>
+      <path d="M-5 6 Q0 11 5 6" stroke="#1B1917" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+  </svg>`,
 
-  monopoly: (game, s) => `
-    <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="bg-mnp-${s}" x1="0" y1="0" x2="360" y2="150" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#D1FAE5"/>
-          <stop offset="65%" stop-color="#ECFDF5"/>
-          <stop offset="100%" stop-color="#FEE2E2"/>
-        </linearGradient>
-        <pattern id="grid-mnp-${s}" width="16" height="16" patternUnits="userSpaceOnUse">
-          <path d="M 16 0 L 0 0 0 16" stroke="#065F46" stroke-opacity="0.10" stroke-width="0.7"/>
-        </pattern>
-      </defs>
-      <rect width="360" height="150" fill="url(#bg-mnp-${s})"/>
-      <rect width="360" height="150" fill="url(#grid-mnp-${s})"/>
-      <!-- Classic Board Corner Grid -->
-      <g transform="translate(30, 26)" stroke="#111214" stroke-width="1.5">
-        <rect x="0" y="0" width="154" height="94" fill="#D1FAE5"/>
-        <!-- Corner GO Cell -->
-        <rect x="0" y="56" width="38" height="38" fill="#FFFFFF"/>
-        <text x="6" y="79" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" fill="#DC2626" stroke="none">GO↗</text>
-        <!-- Property Spaces Along Bottom (Classic Color Bands) -->
-        <rect x="38" y="56" width="29" height="38" fill="#FFFFFF"/>
-        <rect x="38" y="56" width="29" height="9" fill="#92400E"/>
-        <rect x="67" y="56" width="29" height="38" fill="#FFFFFF"/>
-        <rect x="67" y="56" width="29" height="9" fill="#38BDF8"/>
-        <rect x="96" y="56" width="29" height="38" fill="#FFFFFF"/>
-        <rect x="96" y="56" width="29" height="9" fill="#DB2777"/>
-        <rect x="125" y="56" width="29" height="38" fill="#FFFFFF"/>
-        <rect x="125" y="56" width="29" height="9" fill="#F97316"/>
-        <!-- Left Rail Spaces -->
-        <rect x="0" y="28" width="38" height="28" fill="#FFFFFF"/>
-        <rect x="30" y="28" width="8" height="28" fill="#1D4ED8"/>
-        <rect x="0" y="0" width="38" height="28" fill="#FFFFFF"/>
-        <rect x="30" y="0" width="8" height="28" fill="#16A34A"/>
-        <!-- Center Title Deed Blueprint Box -->
-        <rect x="52" y="10" width="88" height="34" fill="#FFFFFF" stroke="#065F46" stroke-dasharray="3 2" stroke-width="1.1"/>
-        <text x="64" y="25" font-family="JetBrains Mono, monospace" font-size="8" font-weight="800" fill="#1D4ED8" stroke="none">TITLE DEED</text>
-        <text x="64" y="37" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" fill="#059669" stroke="none">$200 PASS GO</text>
-      </g>
-      <!-- Classic Red Hotel + Twin Dice -->
-      <g transform="translate(214, 34)" stroke="#111214" stroke-width="1.6">
-        <polygon points="24,14 48,0 72,14 72,48 24,48" fill="#DC2626"/>
-        <rect x="34" y="22" width="10" height="10" fill="#FEF08A"/>
-        <rect x="52" y="22" width="10" height="10" fill="#FEF08A"/>
-        <rect x="43" y="36" width="10" height="12" fill="#111214"/>
-        <!-- Twin Dice -->
-        <rect x="8" y="60" width="24" height="24" fill="#FFFFFF"/>
-        <circle cx="15" cy="67" r="2.1" fill="#DC2626" stroke="none"/>
-        <circle cx="25" cy="77" r="2.1" fill="#DC2626" stroke="none"/>
-        <rect x="42" y="60" width="24" height="24" fill="#FFFFFF"/>
-        <circle cx="49" cy="67" r="2.1" fill="#111214" stroke="none"/>
-        <circle cx="54" cy="72" r="2.1" fill="#111214" stroke="none"/>
-        <circle cx="59" cy="77" r="2.1" fill="#111214" stroke="none"/>
-        <rect x="76" y="60" width="44" height="24" fill="#0D9488" stroke-width="1.4"/>
-        <text x="86" y="75" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="800" fill="#FFFFFF" stroke="none">2D6</text>
-      </g>
-      <text x="18" y="18" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#065F46">BOARD // PROPERTY TRADING</text>
-      <text x="220" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#B91C1C">LIVE // ROOM AUCTIONS</text>
-    </svg>
-  `,
+  monopoly: (g, s) => `
+  <svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="cv-mnp-${s}" x1="0" y1="0" x2="360" y2="160" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#CCFBF1"/>
+        <stop offset="100%" stop-color="#99F6E4"/>
+      </linearGradient>
+    </defs>
+    <rect x="-4" y="-4" width="368" height="168" fill="url(#cv-mnp-${s})"/>
+    <g transform="translate(22, 86)" stroke="#1B1917" stroke-width="2.4">
+      <rect x="0" y="0" width="54" height="54" rx="8" fill="#FFFDF9"/>
+      <text x="27" y="34" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-size="16" font-weight="800" fill="#EF4444" stroke="none">GO↗</text>
+      <rect x="62" y="0" width="44" height="54" rx="8" fill="#FFFDF9"/>
+      <rect x="62" y="0" width="44" height="16" rx="6" fill="#38BDF8"/>
+      <rect x="114" y="0" width="44" height="54" rx="8" fill="#FFFDF9"/>
+      <rect x="114" y="0" width="44" height="16" rx="6" fill="#EC4899"/>
+      <rect x="166" y="0" width="44" height="54" rx="8" fill="#FFFDF9"/>
+      <rect x="166" y="0" width="44" height="16" rx="6" fill="#F97316"/>
+    </g>
+    <g transform="translate(248, 34)" stroke="#1B1917" stroke-width="2.6" stroke-linejoin="round">
+      <polygon points="0,24 42,0 84,24 84,82 0,82" fill="#EF4444"/>
+      <rect x="14" y="34" width="18" height="18" rx="4" fill="#FEF08A"/>
+      <rect x="52" y="34" width="18" height="18" rx="4" fill="#FEF08A"/>
+      <rect x="33" y="56" width="18" height="26" rx="4" fill="#1B1917"/>
+    </g>
+    <g transform="translate(88, 28) rotate(-10)" stroke="#1B1917" stroke-width="2.4">
+      <rect width="38" height="38" rx="8" fill="#FFFFFF"/>
+      <circle cx="11" cy="11" r="3.5" fill="#EF4444" stroke="none"/>
+      <circle cx="27" cy="27" r="3.5" fill="#EF4444" stroke="none"/>
+    </g>
+    <g transform="translate(142, 22) rotate(12)" stroke="#1B1917" stroke-width="2.4">
+      <rect width="38" height="38" rx="8" fill="#FEF08A"/>
+      <circle cx="11" cy="11" r="3.2" fill="#1B1917" stroke="none"/>
+      <circle cx="19" cy="19" r="3.2" fill="#1B1917" stroke="none"/>
+      <circle cx="27" cy="27" r="3.2" fill="#1B1917" stroke="none"/>
+    </g>
+  </svg>`,
 
-  slaythespire: (game, s) => `
-    <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="bg-sts-${s}" x1="0" y1="0" x2="360" y2="150" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#FEF3C7"/>
-          <stop offset="55%" stop-color="#FFEDD5"/>
-          <stop offset="100%" stop-color="#FEE2E2"/>
-        </linearGradient>
-        <pattern id="grid-sts-${s}" width="18" height="18" patternUnits="userSpaceOnUse">
-          <path d="M 18 0 L 0 0 0 18" stroke="#B45309" stroke-opacity="0.11" stroke-width="0.7"/>
-        </pattern>
-      </defs>
-      <rect width="360" height="150" fill="url(#bg-sts-${s})"/>
-      <rect width="360" height="150" fill="url(#grid-sts-${s})"/>
-      <!-- Spire Tower Silhouette (clear of top/bottom callouts) -->
-      <g transform="translate(26, 26)" stroke="#111214" stroke-width="1.5">
-        <polygon points="34,0 49,36 57,96 11,96 19,36" fill="#1F2937"/>
-        <polygon points="34,0 44,36 24,36" fill="#D97706"/>
-        <line x1="20" y1="54" x2="48" y2="54" stroke="#F59E0B" stroke-width="1.3"/>
-        <line x1="16" y1="74" x2="52" y2="74" stroke="#F59E0B" stroke-width="1.3"/>
-        <circle cx="34" cy="24" r="4" fill="#FEF08A" stroke="none"/>
-      </g>
-      <!-- Fanned Combat Cards (Ironclad / Silent / Defect) -->
-      <g transform="translate(122, 34)" stroke="#111214" stroke-width="1.5">
-        <rect x="0" y="14" width="44" height="64" rx="3" transform="rotate(-12 22 46)" fill="#FFFFFF"/>
-        <rect x="4" y="18" width="36" height="22" rx="1.5" transform="rotate(-12 22 46)" fill="#DC2626"/>
-        <rect x="34" y="4" width="44" height="64" rx="3" fill="#FFFFFF"/>
-        <rect x="38" y="8" width="36" height="22" rx="1.5" fill="#059669"/>
-        <circle cx="42" cy="12" r="5" fill="#F59E0B"/>
-        <rect x="68" y="14" width="44" height="64" rx="3" transform="rotate(12 90 46)" fill="#FFFFFF"/>
-        <rect x="72" y="18" width="36" height="22" rx="1.5" transform="rotate(12 90 46)" fill="#0284C7"/>
-      </g>
-      <!-- Co-op / Versus Party Nodes -->
-      <g transform="translate(258, 36)" stroke="#111214" stroke-width="1.4">
-        <line x1="22" y1="16" x2="58" y2="38" stroke="#92400E" stroke-dasharray="3 2"/>
-        <line x1="22" y1="62" x2="58" y2="38" stroke="#92400E" stroke-dasharray="3 2"/>
-        <circle cx="22" cy="16" r="10" fill="#DC2626"/>
-        <circle cx="22" cy="62" r="10" fill="#10B981"/>
-        <circle cx="58" cy="38" r="12" fill="#D97706"/>
-      </g>
-      <text x="18" y="18" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#B45309">ACT I–IV // SEEDED SPIRE</text>
-      <text x="206" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#DC2626">1–6P // CO-OP &amp; SEED RACE</text>
-    </svg>
-  `,
+  gtavc: (g, s) => `
+  <svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="cv-vc-${s}" x1="0" y1="0" x2="360" y2="160" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#FBCFE8"/>
+        <stop offset="50%" stop-color="#F472B6"/>
+        <stop offset="100%" stop-color="#22D3EE"/>
+      </linearGradient>
+    </defs>
+    <rect x="-4" y="-4" width="368" height="168" fill="url(#cv-vc-${s})"/>
+    <circle cx="180" cy="86" r="52" fill="#FEF08A" stroke="#1B1917" stroke-width="2.8"/>
+    <line x1="126" y1="96" x2="234" y2="96" stroke="#F472B6" stroke-width="4"/>
+    <line x1="132" y1="108" x2="228" y2="108" stroke="#F472B6" stroke-width="5"/>
+    <rect x="-4" y="114" width="368" height="52" fill="#06B6D4" stroke="#1B1917" stroke-width="2.6"/>
+    <g stroke="#1B1917" stroke-width="2.6" stroke-linecap="round">
+      <path d="M56 116 Q66 74 80 48" stroke="#0F766E" stroke-width="5"/>
+      <path d="M80 48 Q52 40 42 58" fill="none" stroke="#10B981" stroke-width="5"/>
+      <path d="M80 48 Q106 38 118 54" fill="none" stroke="#10B981" stroke-width="5"/>
+      <path d="M80 48 Q74 26 92 26" fill="none" stroke="#34D399" stroke-width="5"/>
+    </g>
+    <g transform="translate(216, 108)">
+      <rect x="-56" y="-14" width="112" height="26" rx="10" fill="#EC4899" stroke="#1B1917" stroke-width="2.8"/>
+      <path d="M-24 -14 L-12 -26 H22 L32 -14 Z" fill="#FFFFFF" stroke="#1B1917" stroke-width="2.4"/>
+      <line x1="-46" y1="-2" x2="46" y2="-2" stroke="#22D3EE" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="-32" cy="14" r="11" fill="#1B1917"/><circle cx="-32" cy="14" r="4.5" fill="#FEF08A"/>
+      <circle cx="32" cy="14" r="11" fill="#1B1917"/><circle cx="32" cy="14" r="4.5" fill="#FEF08A"/>
+    </g>
+  </svg>`,
 
-  snakes: (game, s) => `
-    <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="bg-snl-${s}" x1="0" y1="0" x2="360" y2="150" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#FEF3C7"/>
-          <stop offset="55%" stop-color="#ECFDF5"/>
-          <stop offset="100%" stop-color="#FFEDD5"/>
-        </linearGradient>
-        <pattern id="grid-snl-${s}" width="16" height="16" patternUnits="userSpaceOnUse">
-          <path d="M 16 0 L 0 0 0 16" stroke="#92400E" stroke-opacity="0.10" stroke-width="0.7"/>
-        </pattern>
-      </defs>
-      <rect width="360" height="150" fill="url(#bg-snl-${s})"/>
-      <rect width="360" height="150" fill="url(#grid-snl-${s})"/>
-      <!-- Serpentine 10x10 Board Cutaway (01 START -> 100 CROWN) -->
-      <g transform="translate(22, 26)">
-        <!-- Outer Board Frame -->
-        <rect x="0" y="0" width="175" height="96" fill="#FFFBEB" stroke="#111214" stroke-width="1.8"/>
-        <!-- Alternating Tile Shaders (5x4 Cutaway, 35x24 each) -->
-        <rect x="0" y="0" width="35" height="24" fill="#FDE68A"/>
-        <rect x="70" y="0" width="35" height="24" fill="#ECFDF5"/>
-        <rect x="140" y="0" width="35" height="24" fill="#FEF3C7"/>
-        <rect x="35" y="24" width="35" height="24" fill="#FEF3C7"/>
-        <rect x="105" y="24" width="35" height="24" fill="#ECFDF5"/>
-        <rect x="0" y="48" width="35" height="24" fill="#ECFDF5"/>
-        <rect x="70" y="48" width="35" height="24" fill="#FEF3C7"/>
-        <rect x="140" y="48" width="35" height="24" fill="#ECFDF5"/>
-        <rect x="0" y="72" width="35" height="24" fill="#D1FAE5"/>
-        <rect x="70" y="72" width="35" height="24" fill="#ECFDF5"/>
-        <rect x="140" y="72" width="35" height="24" fill="#FEF3C7"/>
-        <!-- Crisp Grid Lines -->
-        <g stroke="#111214" stroke-width="1.15">
-          <line x1="35" y1="0" x2="35" y2="96"/>
-          <line x1="70" y1="0" x2="70" y2="96"/>
-          <line x1="105" y1="0" x2="105" y2="96"/>
-          <line x1="140" y1="0" x2="140" y2="96"/>
-          <line x1="0" y1="24" x2="175" y2="24"/>
-          <line x1="0" y1="48" x2="175" y2="48"/>
-          <line x1="0" y1="72" x2="175" y2="72"/>
-        </g>
-        <!-- Tile 100 Crown + Label -->
-        <polygon points="10,13 12,7 16,10 19,5 22,10 26,7 28,13" fill="#F59E0B" stroke="#111214" stroke-width="1.1" stroke-linejoin="round"/>
-        <text x="19" y="21" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="800" fill="#92400E">100</text>
-        <!-- Row 10 (R->L) Numbers -->
-        <text x="41" y="10" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.72">99</text>
-        <text x="76" y="10" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.72">98</text>
-        <text x="111" y="10" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.72">97</text>
-        <text x="146" y="10" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.72">96</text>
-        <!-- Cutaway Mid Rows (Serpentine Indices) -->
-        <text x="5" y="34" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.58">81</text>
-        <text x="41" y="34" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.58">82</text>
-        <text x="111" y="34" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.58">84</text>
-        <text x="146" y="34" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.58">85</text>
-        <text x="5" y="58" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.58">20</text>
-        <text x="41" y="58" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.58">19</text>
-        <text x="111" y="58" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.58">17</text>
-        <text x="146" y="58" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.58">16</text>
-        <!-- Row 01 (L->R) + START Pill -->
-        <text x="5" y="81" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="800" fill="#065F46">01</text>
-        <rect x="4" y="84" width="27" height="8.5" rx="2" fill="#059669" stroke="#111214" stroke-width="0.8"/>
-        <text x="17.5" y="90.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="5.5" font-weight="800" fill="#FFFFFF">START</text>
-        <text x="41" y="81" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.72">02</text>
-        <text x="76" y="81" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.72">03</text>
-        <text x="111" y="81" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.72">04</text>
-        <text x="146" y="81" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700" fill="#111214" opacity="0.72">05</text>
-        <!-- Serpentine Flow Vectors -->
-        <path d="M 38 91 H 54 M 51 89 L 54 91 L 51 93" stroke="#D97706" stroke-width="1" stroke-linecap="round"/>
-        <path d="M 65 19 H 49 M 52 17 L 49 19 L 52 21" stroke="#059669" stroke-width="1" stroke-linecap="round"/>
-        <!-- Angled Wooden/Brass Ladder Climbing Across Tiles (02 -> 98) -->
-        <g transform="translate(65, 50) rotate(26)">
-          <rect x="-8" y="-40" width="3.6" height="80" rx="1.4" fill="#D97706" stroke="#111214" stroke-width="1.2"/>
-          <rect x="4.4" y="-40" width="3.6" height="80" rx="1.4" fill="#D97706" stroke="#111214" stroke-width="1.2"/>
-          <rect x="-4.4" y="-31" width="8.8" height="2.8" fill="#FBBF24" stroke="#111214" stroke-width="0.95"/>
-          <rect x="-4.4" y="-19" width="8.8" height="2.8" fill="#FBBF24" stroke="#111214" stroke-width="0.95"/>
-          <rect x="-4.4" y="-7" width="8.8" height="2.8" fill="#FBBF24" stroke="#111214" stroke-width="0.95"/>
-          <rect x="-4.4" y="5" width="8.8" height="2.8" fill="#FBBF24" stroke="#111214" stroke-width="0.95"/>
-          <rect x="-4.4" y="17" width="8.8" height="2.8" fill="#FBBF24" stroke="#111214" stroke-width="0.95"/>
-          <rect x="-4.4" y="29" width="8.8" height="2.8" fill="#FBBF24" stroke="#111214" stroke-width="0.95"/>
-        </g>
-        <!-- Vibrant S-Curved Emerald Viper Snake Coiling Downward (96 -> 04) -->
-        <g>
-          <path d="M 151 16 C 122 18, 114 38, 138 49 C 162 60, 158 78, 126 86"
-                stroke="#111214" stroke-width="9.4" stroke-linecap="round"/>
-          <path d="M 151 16 C 122 18, 114 38, 138 49 C 162 60, 158 78, 126 86"
-                stroke="#059669" stroke-width="6.4" stroke-linecap="round"/>
-          <path d="M 149 16 C 122 18, 114 38, 138 49 C 162 60, 158 78, 127 86"
-                stroke="#6EE7B7" stroke-width="2.2" stroke-dasharray="3.5 4.5" stroke-linecap="round"/>
-          <!-- Forked Crimson Tongue -->
-          <path d="M 159 15 L 165 14 M 165 14 L 168 11.5 M 165 14 L 168 16.5" stroke="#DC2626" stroke-width="1.2" stroke-linecap="round"/>
-          <!-- Sculpted Viper Head -->
-          <path d="M 145 12 C 151 8, 160 11, 161 15.5 C 160 20, 151 22, 145 19 Z" fill="#10B981" stroke="#111214" stroke-width="1.4" stroke-linejoin="round"/>
-          <circle cx="154.5" cy="13.5" r="1.7" fill="#FACC15" stroke="#111214" stroke-width="0.7"/>
-          <circle cx="154.5" cy="17.5" r="1.7" fill="#FACC15" stroke="#111214" stroke-width="0.7"/>
-        </g>
+  snakes: (g, s) => `
+  <svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="cv-snl-${s}" x1="0" y1="0" x2="360" y2="160" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#FEF3C7"/>
+        <stop offset="55%" stop-color="#D1FAE5"/>
+        <stop offset="100%" stop-color="#FDE68A"/>
+      </linearGradient>
+    </defs>
+    <rect x="-4" y="-4" width="368" height="168" fill="url(#cv-snl-${s})"/>
+    <g transform="translate(26, 22)" stroke="#1B1917" stroke-width="2.4">
+      <rect width="196" height="116" rx="12" fill="#FFFBEB"/>
+      <rect x="0" y="0" width="49" height="38" rx="6" fill="#FDE047"/>
+      <rect x="98" y="0" width="49" height="38" fill="#A7F3D0"/>
+      <rect x="49" y="38" width="49" height="38" fill="#FED7AA"/>
+      <rect x="147" y="38" width="49" height="38" fill="#A7F3D0"/>
+      <rect x="0" y="76" width="49" height="40" rx="6" fill="#6EE7B7"/>
+      <rect x="98" y="76" width="49" height="40" fill="#FDE68A"/>
+      <g transform="translate(76, 58) rotate(24)">
+        <rect x="-12" y="-48" width="6" height="96" rx="3" fill="#F59E0B"/>
+        <rect x="6" y="-48" width="6" height="96" rx="3" fill="#F59E0B"/>
+        <rect x="-6" y="-32" width="12" height="5" fill="#FEF08A"/>
+        <rect x="-6" y="-12" width="12" height="5" fill="#FEF08A"/>
+        <rect x="-6" y="8" width="12" height="5" fill="#FEF08A"/>
+        <rect x="-6" y="28" width="12" height="5" fill="#FEF08A"/>
       </g>
-      <!-- Isometric 3D Bevelled Die -->
-      <g transform="translate(254, 64)">
-        <circle cx="0" cy="0" r="32" stroke="#D97706" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.55"/>
-        <!-- Isometric Cube Faces with Rounded Bevel Joins -->
-        <polygon points="0,-26 24,-13 0,0 -24,-13" fill="#FFFBEB" stroke="#111214" stroke-width="1.6" stroke-linejoin="round"/>
-        <polygon points="-24,-13 0,0 0,26 -24,13" fill="#FEF3C7" stroke="#111214" stroke-width="1.6" stroke-linejoin="round"/>
-        <polygon points="24,-13 0,0 0,26 24,13" fill="#FDE68A" stroke="#111214" stroke-width="1.6" stroke-linejoin="round"/>
-        <!-- Top Face Pips (5 — Crimson Center Pip) -->
-        <ellipse cx="0" cy="-13" rx="2.6" ry="1.6" fill="#DC2626"/>
-        <ellipse cx="-10" cy="-13" rx="2.1" ry="1.3" fill="#111214"/>
-        <ellipse cx="10" cy="-13" rx="2.1" ry="1.3" fill="#111214"/>
-        <ellipse cx="0" cy="-19" rx="2.1" ry="1.3" fill="#111214"/>
-        <ellipse cx="0" cy="-7" rx="2.1" ry="1.3" fill="#111214"/>
-        <!-- Left Face Pips (3 Diagonal) -->
-        <circle cx="-17" cy="-3" r="2.1" fill="#111214"/>
-        <circle cx="-12" cy="6.5" r="2.1" fill="#111214"/>
-        <circle cx="-7" cy="16" r="2.1" fill="#111214"/>
-        <!-- Right Face Pips (6 Twin Columns) -->
-        <circle cx="7" cy="3" r="1.9" fill="#111214"/>
-        <circle cx="7" cy="10.5" r="1.9" fill="#111214"/>
-        <circle cx="7" cy="18" r="1.9" fill="#111214"/>
-        <circle cx="17" cy="-2" r="1.9" fill="#111214"/>
-        <circle cx="17" cy="5.5" r="1.9" fill="#111214"/>
-        <circle cx="17" cy="13" r="1.9" fill="#111214"/>
-        <!-- 1D6 Physics Tag -->
-        <rect x="-18" y="38" width="36" height="14" fill="#D97706" stroke="#111214" stroke-width="1.3"/>
-        <text x="0" y="48" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="800" fill="#FFFFFF">1D6</text>
-      </g>
-      <!-- Sculpted Ruby & Sapphire Tabletop Pawns -->
-      <g transform="translate(310, 62)" stroke="#111214" stroke-width="1.5" stroke-linejoin="round">
-        <!-- Datum Pedestal Line -->
-        <line x1="-14" y1="42" x2="38" y2="42" stroke="#111214" stroke-width="1.4"/>
-        <!-- Ruby Pawn (P1) -->
-        <path d="M -9 40 C -8 29, -4 23, -3 17 L 3 17 C 4 23, 8 29, 9 40 Z" fill="#DC2626"/>
-        <rect x="-10" y="37.5" width="20" height="4.5" rx="2" fill="#B91C1C"/>
-        <ellipse cx="0" cy="17" rx="5" ry="2.1" fill="#FCA5A5"/>
-        <circle cx="0" cy="9.5" r="6.5" fill="#EF4444"/>
-        <circle cx="-2.2" cy="7.5" r="1.7" fill="#FEE2E2" stroke="none"/>
-        <text x="0" y="53" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" font-weight="800" fill="#B91C1C" stroke="none">P1</text>
-        <!-- Sapphire Pawn (P2) -->
-        <g transform="translate(24, 0)">
-          <path d="M -9 40 C -8 29, -4 23, -3 17 L 3 17 C 4 23, 8 29, 9 40 Z" fill="#2563EB"/>
-          <rect x="-10" y="37.5" width="20" height="4.5" rx="2" fill="#1D4ED8"/>
-          <ellipse cx="0" cy="17" rx="5" ry="2.1" fill="#93C5FD"/>
-          <circle cx="0" cy="9.5" r="6.5" fill="#3B82F6"/>
-          <circle cx="-2.2" cy="7.5" r="1.7" fill="#DBEAFE" stroke="none"/>
-          <text x="0" y="53" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" font-weight="800" fill="#1D4ED8" stroke="none">P2</text>
-        </g>
-      </g>
-      <!-- Technical Corner Crosshair -->
-      <path d="M 338 14 V 24 M 333 19 H 343" stroke="#059669" stroke-width="1.3"/>
-      <text x="18" y="18" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#B45309">BOARD // 10x10 SERPENTINE</text>
-      <text x="210" y="138" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#065F46">2–6P // 3D DICE + CF DO</text>
-    </svg>
-  `,
+      <path d="M168 22 C132 24 128 52 156 64 C184 76 176 98 136 104" stroke="#1B1917" stroke-width="14" stroke-linecap="round"/>
+      <path d="M168 22 C132 24 128 52 156 64 C184 76 176 98 136 104" stroke="#10B981" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="172" cy="22" r="10" fill="#34D399" stroke="#1B1917" stroke-width="2.4"/>
+      <circle cx="175" cy="19" r="2.2" fill="#1B1917"/>
+      <circle cx="175" cy="25" r="2.2" fill="#1B1917"/>
+    </g>
+    <g transform="translate(284, 78)" stroke="#1B1917" stroke-width="2.6" stroke-linejoin="round">
+      <polygon points="0,-34 32,-17 0,0 -32,-17" fill="#FFFDF9"/>
+      <polygon points="-32,-17 0,0 0,34 -32,17" fill="#FEF3C7"/>
+      <polygon points="32,-17 0,0 0,34 32,17" fill="#FDE68A"/>
+      <circle cx="0" cy="-17" r="4" fill="#EF4444" stroke="none"/>
+      <circle cx="-14" cy="-17" r="3" fill="#1B1917" stroke="none"/>
+      <circle cx="14" cy="-17" r="3" fill="#1B1917" stroke="none"/>
+    </g>
+  </svg>`,
+};
 
-  fallback: (game, s) => `
-    <svg viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
-      <defs>
-        <pattern id="grid-fb-${game.serial || "00"}-${s}" width="18" height="18" patternUnits="userSpaceOnUse">
-          <path d="M 18 0 L 0 0 0 18" stroke="currentColor" stroke-opacity="0.09" stroke-width="0.7"/>
-        </pattern>
-      </defs>
-      <rect width="360" height="150" fill="url(#grid-fb-${game.serial || "00"}-${s})"/>
-      <g transform="translate(180, 75)">
-        <circle cx="0" cy="0" r="46" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3"/>
-        <polygon points="0,-34 30,-17 30,17 0,34 -30,17 -30,-17" fill="#F8F8F5" stroke="currentColor" stroke-width="1.8"/>
-        <polygon points="0,-18 16,-9 16,9 0,18 -16,9 -16,-9" fill="#FFE600" stroke="currentColor" stroke-width="1.3"/>
-        <line x1="-68" y1="0" x2="68" y2="0" stroke="currentColor" stroke-width="0.9" opacity="0.45"/>
-        <line x1="0" y1="-56" x2="0" y2="56" stroke="currentColor" stroke-width="0.9" opacity="0.45"/>
-      </g>
-      <text x="18" y="18" font-family="JetBrains Mono, monospace" font-size="8" fill="currentColor" opacity="0.72">UNIT // ${game.code || "PORT"}</text>
-      <text x="256" y="138" font-family="JetBrains Mono, monospace" font-size="8" fill="currentColor" opacity="0.72">WASM ARCHIVE #${game.serial || "00"}</text>
-    </svg>
-  `,
+/**
+ * Stylized Cloudflare Architecture Blueprint revealed under the liquid cursor:
+ * Browser WASM Clients <-> WebRTC P2P Mesh <-> Cloudflare Worker Edge <-> Durable Object + SQLite
+ */
+window.getGameSecretArt = function (game, scope = "sec") {
+  const p = (game.theme && game.theme.primary) || "#F97316";
+  const s = (game.theme && game.theme.secondary) || "#38BDF8";
+  const code = String(game.code || "GAME");
+  const isWebGPU = String(game.engine || "").toLowerCase().includes("webgpu");
+  const runtimeTag = isWebGPU ? "WASM + WEBGPU" : "WASM + WEBGL2";
+  const hasP2P = String(game.network || "").toLowerCase().includes("webrtc");
+  const transportTag = hasP2P ? "WEBRTC P2P" : "WS ROOM SYNC";
+
+  return `
+  <svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="cf-bg-${game.id}-${scope}" x1="0" y1="0" x2="360" y2="160" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#0B1120"/>
+        <stop offset="55%" stop-color="#111827"/>
+        <stop offset="100%" stop-color="#0F172A"/>
+      </linearGradient>
+      <pattern id="cf-grid-${game.id}-${scope}" width="18" height="18" patternUnits="userSpaceOnUse">
+        <path d="M18 0 L0 0 0 18" stroke="#38BDF8" stroke-opacity="0.14" stroke-width="0.8"/>
+      </pattern>
+    </defs>
+    <rect x="-4" y="-4" width="368" height="168" fill="url(#cf-bg-${game.id}-${scope})"/>
+    <rect x="-4" y="-4" width="368" height="168" fill="url(#cf-grid-${game.id}-${scope})"/>
+
+    <!-- Top Technical Header -->
+    <text x="16" y="20" font-family="JetBrains Mono, monospace" font-size="8.2" font-weight="800" fill="#FB923C">CLOUDFLARE EDGE // ${code}</text>
+    <text x="344" y="20" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="#38BDF8">${runtimeTag}</text>
+
+    <!-- Routing Pipes (Clients -> Worker -> Durable Object -> SQLite) -->
+    <path d="M84 62 H130" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 3"/>
+    <path d="M84 108 H130" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 3"/>
+    <path d="M52 78 V92" stroke="${s}" stroke-width="2"/>
+    <path d="M214 85 H254" stroke="#FB923C" stroke-width="2.2"/>
+    <path d="M298 106 V122" stroke="#FACC15" stroke-width="1.8" stroke-dasharray="3 2"/>
+
+    <!-- Packet Dots -->
+    <circle cx="107" cy="62" r="3" fill="#38BDF8"/>
+    <circle cx="107" cy="108" r="3" fill="#38BDF8"/>
+    <circle cx="234" cy="85" r="3.4" fill="#FB923C"/>
+
+    <!-- Left Nodes: Browser Peers -->
+    <g transform="translate(18, 44)">
+      <rect width="66" height="34" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.8"/>
+      <text x="33" y="15" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="800" fill="#F8FAFC">PEER 01</text>
+      <text x="33" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#7DD3FC">BROWSER</text>
+    </g>
+    <g transform="translate(18, 92)">
+      <rect width="66" height="34" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.8"/>
+      <text x="33" y="15" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="800" fill="#F8FAFC">PEER 02</text>
+      <text x="33" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" fill="#7DD3FC">${transportTag}</text>
+    </g>
+
+    <!-- Center Node: Cloudflare Worker + Edge Cloud -->
+    <g transform="translate(130, 50)">
+      <rect width="84" height="70" rx="12" fill="#1E293B" stroke="#F97316" stroke-width="2.2"/>
+      <!-- Stylized Orange Cloud Icon -->
+      <path d="M28 29 H56 C60 29 62 25 60 22 C59 19 56 18 54 19 C52 13 44 12 40 16 C37 15 34 17 34 20 C30 20 26 23 28 29 Z" fill="#F97316"/>
+      <text x="42" y="45" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="800" fill="#FFFFFF">CF WORKER</text>
+      <text x="42" y="58" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#FDBA74">EDGE ROUTER</text>
+    </g>
+
+    <!-- Right Node: Durable Object Room State -->
+    <g transform="translate(254, 56)">
+      <rect width="88" height="50" rx="10" fill="#1E293B" stroke="${p}" stroke-width="2"/>
+      <text x="44" y="21" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.2" font-weight="800" fill="#FEF08A">DURABLE OBJ</text>
+      <text x="44" y="34" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="#CBD5E1">LOBBY + SYNC</text>
+      <circle cx="10" cy="10" r="3" fill="#4ADE80"/>
+    </g>
+
+    <!-- Bottom Right SQLite Storage Cylinder Pill -->
+    <g transform="translate(254, 122)">
+      <rect width="88" height="22" rx="11" fill="#0F172A" stroke="#FACC15" stroke-width="1.6"/>
+      <text x="44" y="14" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" font-weight="800" fill="#FDE047">SQLITE SAVES</text>
+    </g>
+
+    <!-- Bottom Left Telemetry Tag -->
+    <text x="18" y="144" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" fill="#94A3B8">ZERO-INSTALL · WORKERS.DEV</text>
+  </svg>`;
 };
 
 window.getGameSchematic = function (game, scope = "card") {
-  const renderer = window.GAME_SCHEMATICS[game.id];
-  return renderer ? renderer(game, scope) : window.GAME_SCHEMATICS.fallback(game, scope);
+  const renderer = window.GAME_COVER_ART[game.id];
+  if (renderer) return renderer(game, scope);
+  return window.getGameSecretArt(game, scope);
 };

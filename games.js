@@ -1,27 +1,9 @@
 /**
  * ============================================================================
- * GLADSTONEOG // GAME MANIFEST (Single Source of Truth)
+ * GLADSTONEOG // TOYBOX ARCHIVE MANIFEST (Single Source of Truth)
  * ============================================================================
- * To add a new game later, simply append a new object to the `GAMES` array.
- *
- * Fields:
- *   id          : Unique slug (also selects custom SVG schematic if defined in schematics.js)
- *   serial      : Short index number displayed on the card ("01", "02", ...)
- *   code        : 6-char industrial classification code ("CPS-13", "STS-19", ...)
- *   title       : Primary display title
- *   subtitle    : Short 1-line tagline
- *   url         : Live deployment URL (Cloudflare Workers / Pages / Vercel)
- *   status      : "live" | "coming-soon"
- *   category    : "versus" | "coop" | ["coop", "versus"]  (used for filter tabs)
- *   year        : Original release year string
- *   players     : Player count badge (e.g. "1–6P CO-OP / VS")
- *   modeLabel   : Multiplayer mode label (e.g. "CO-OP & VS // DECKBUILDER")
- *   engine      : Port runtime / compilation stack
- *   network     : Multiplayer transport architecture
- *   summary     : Technical briefing shown in the Spec Inspector
- *   highlights  : Array of 3–4 short technical bullet specs
- *   controls    : Array of { keys, action } objects rendered as tactile keycaps
- *   theme       : { primary, secondary, ink, tint } color palette revealed on hover & inspector
+ * Append a new object to `window.GAMES` to automatically add a 3D cartridge,
+ * liquid palette, interactive keycaps, Grid card, and Quick Launch entry.
  * ============================================================================
  */
 
@@ -30,11 +12,11 @@ window.PORTAL_META = {
   altBrand: "JOHANSANS999",
   brandIcon: "GO",
   altBrandIcon: "J9",
-  subBrand: "WEB ARCHIVE",
-  version: "SYS.2.8",
+  subBrand: "TOYBOX ARCADE",
+  version: "V3.0",
   node: "WORKERS.DEV",
   tagline:
-    "Original browser multiplayer games and classic WebAssembly ports — zero-install online play over WebRTC P2P & Cloudflare Durable Objects.",
+    "Original browser multiplayer games & classic WebAssembly ports — zero-install online play over WebRTC P2P & Cloudflare Durable Objects.",
 };
 
 window.GAMES = [
@@ -66,10 +48,10 @@ window.GAMES = [
       { keys: "S", action: "Sort Hand" },
     ],
     theme: {
-      primary: "#D92626",
-      secondary: "#059669",
+      primary: "#E11D48",
+      secondary: "#10B981",
       ink: "#FFFFFF",
-      tint: "rgba(217, 38, 38, 0.08)",
+      tint: "rgba(225, 29, 72, 0.10)",
     },
   },
   {
@@ -100,10 +82,10 @@ window.GAMES = [
       { keys: "F2", action: "Spire Net & Saves" },
     ],
     theme: {
-      primary: "#D97706",
+      primary: "#EA580C",
       secondary: "#DC2626",
-      ink: "#111214",
-      tint: "rgba(217, 119, 6, 0.10)",
+      ink: "#FFFFFF",
+      tint: "rgba(234, 88, 12, 0.11)",
     },
   },
   {
@@ -135,9 +117,9 @@ window.GAMES = [
     ],
     theme: {
       primary: "#FF5A00",
-      secondary: "#0284C7",
-      ink: "#111214",
-      tint: "rgba(255, 90, 0, 0.09)",
+      secondary: "#0EA5E9",
+      ink: "#FFFFFF",
+      tint: "rgba(255, 90, 0, 0.10)",
     },
   },
   {
@@ -168,10 +150,10 @@ window.GAMES = [
       { keys: "M", action: "Liberty Net Menu" },
     ],
     theme: {
-      primary: "#E5A00D",
-      secondary: "#0F766E",
-      ink: "#111214",
-      tint: "rgba(229, 160, 13, 0.10)",
+      primary: "#D97706",
+      secondary: "#0D9488",
+      ink: "#FFFFFF",
+      tint: "rgba(217, 119, 6, 0.11)",
     },
   },
   {
@@ -203,9 +185,9 @@ window.GAMES = [
     ],
     theme: {
       primary: "#059669",
-      secondary: "#DC2626",
+      secondary: "#EF4444",
       ink: "#FFFFFF",
-      tint: "rgba(5, 150, 105, 0.09)",
+      tint: "rgba(5, 150, 105, 0.10)",
     },
   },
   {
@@ -236,10 +218,10 @@ window.GAMES = [
       { keys: "START", action: "Drop-in P1/P2" },
     ],
     theme: {
-      primary: "#D95D14",
-      secondary: "#4D7C0F",
+      primary: "#EA580C",
+      secondary: "#65A30D",
       ink: "#FFFFFF",
-      tint: "rgba(217, 93, 20, 0.09)",
+      tint: "rgba(234, 88, 12, 0.10)",
     },
   },
   {
@@ -273,7 +255,7 @@ window.GAMES = [
       primary: "#7C3AED",
       secondary: "#F59E0B",
       ink: "#FFFFFF",
-      tint: "rgba(124, 58, 237, 0.09)",
+      tint: "rgba(124, 58, 237, 0.10)",
     },
   },
   {
@@ -305,9 +287,9 @@ window.GAMES = [
     ],
     theme: {
       primary: "#0284C7",
-      secondary: "#E11D48",
+      secondary: "#F43F5E",
       ink: "#FFFFFF",
-      tint: "rgba(2, 132, 199, 0.09)",
+      tint: "rgba(2, 132, 199, 0.10)",
     },
   },
   {
@@ -339,7 +321,7 @@ window.GAMES = [
     ],
     theme: {
       primary: "#0891B2",
-      secondary: "#9333EA",
+      secondary: "#A855F7",
       ink: "#FFFFFF",
       tint: "rgba(8, 145, 178, 0.10)",
     },
@@ -373,9 +355,9 @@ window.GAMES = [
     ],
     theme: {
       primary: "#EAB308",
-      secondary: "#DC2626",
-      ink: "#111214",
-      tint: "rgba(234, 179, 8, 0.11)",
+      secondary: "#EF4444",
+      ink: "#1A1917",
+      tint: "rgba(234, 179, 8, 0.12)",
     },
   },
   {
@@ -407,7 +389,7 @@ window.GAMES = [
     ],
     theme: {
       primary: "#0D9488",
-      secondary: "#DC2626",
+      secondary: "#E11D48",
       ink: "#FFFFFF",
       tint: "rgba(13, 148, 136, 0.10)",
     },
@@ -474,10 +456,10 @@ window.GAMES = [
       { keys: "AUTO", action: "Bot Seat Toggle" },
     ],
     theme: {
-      primary: "#D97706",
-      secondary: "#059669",
-      ink: "#111214",
-      tint: "rgba(217, 119, 6, 0.10)",
+      primary: "#F59E0B",
+      secondary: "#10B981",
+      ink: "#1A1917",
+      tint: "rgba(245, 158, 11, 0.11)",
     },
   },
 ];

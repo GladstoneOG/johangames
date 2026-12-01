@@ -3,184 +3,245 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GLADSTONEOG // 3D Multiplayer Web Games Archive</title>
+  <title>GLADSTONEOG // Toybox Multiplayer Web Games Portal</title>
   <meta
     name="description"
-    content="Browser-native multiplayer web games & WebAssembly ports engineered by GladstoneOG / Johansans999 — Capsa, Slay the Spire, CTR 1999, GTA III, Pokémon Emerald, Metal Slug 1–3, Brotato, Tetris, NFS Underground 2, Mario Party 3 (N64), Monopoly, GTA: Vice City, and Snakes & Ladders."
+    content="Play 13 zero-install online multiplayer browser games & WebAssembly ports engineered by GladstoneOG / Johansans999 — Capsa, Slay the Spire, CTR 1999, GTA III, Pokémon Emerald, Metal Slug 1–3, Brotato, Tetris, NFS Underground 2, Mario Party 3, Monopoly, GTA: Vice City, and Snakes & Ladders."
   />
-  <meta name="theme-color" content="#07080A" />
+  <meta name="theme-color" content="#FAF6EE" />
 
-  <!-- Swiss Industrial Inline Favicon (GLADSTONEOG Monogram) -->
   <link
     rel="icon"
     type="image/svg+xml"
-    id="dynamicFavicon"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='0,0 24,0 32,8 32,32 0,32' fill='%2307080A'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='800' letter-spacing='-1' fill='%23FFE600'%3EGO%3C/text%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%23E11D48'/%3E%3Ctext x='5' y='22' font-family='monospace' font-size='14' font-weight='800' fill='%23FFFFFF'%3EGO%3C/text%3E%3C/svg%3E"
   />
 
-  <!-- Typography: Inter Tight / Space Grotesk (Display), JetBrains Mono (CAD Telemetry) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Fredoka:wght@700&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
 
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- PRELOADER WITH 0->100 COUNTER -->
-  <div class="preloader" id="preloader" aria-hidden="true">
-    <div class="preloader-inner">
-      <div class="preloader-mark">GO</div>
-      <div class="preloader-meta">
-        <span class="preloader-label">GLADSTONEOG // ARCHIVE SYS.2.8</span>
-        <span class="preloader-count" id="preloaderCount">000%</span>
-      </div>
-      <div class="preloader-bar">
-        <div class="preloader-bar-fill" id="preloaderBarFill"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- CUSTOM CURSOR DOT -->
-  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
-
-  <!-- 3D CAD SCENE BACKDROP (Grid, Concentric Arcs, Altitude Ticks, Wireframe Props) -->
-  <div class="scene-backdrop" id="sceneBackdrop" aria-hidden="true"></div>
-
-  <!-- CURVED SVG LEADER LINES (Active Index Item -> Active Section Targets) -->
-  <svg class="leader-overlay" id="leaderOverlay" aria-hidden="true">
-    <g id="leaderPaths"></g>
+  <!-- SVG GOOEY METABALL FILTER FOR CARTRIDGE LIQUID CURSOR REVEAL -->
+  <svg class="svg-defs-hidden" aria-hidden="true">
+    <defs>
+      <filter id="liquidGoo" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur" />
+        <feColorMatrix
+          in="blur"
+          mode="matrix"
+          values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -8.5"
+          result="goo"
+        />
+      </filter>
+    </defs>
   </svg>
 
-  <!-- FIXED TOP HUD BAR -->
-  <header class="hud-topbar" id="hudTopbar">
-    <div class="hud-topbar-left">
-      <a href="#top" class="hud-brand" id="hudBrandLink" aria-label="GLADSTONEOG Home">
-        <span class="brand-mark glitch-icon" id="brandMark" data-text="GO">GO</span>
-        <span class="brand-name glitch-text" id="railBrand" data-text="GLADSTONEOG">GLADSTONEOG</span>
-        <span class="brand-tag" id="railSubBrand">WEB ARCHIVE</span>
-      </a>
+  <!-- WEBGL2 LIQUID CURSOR REVEAL BACKDROP -->
+  <canvas class="liquid-canvas" id="liquidCanvas" aria-hidden="true"></canvas>
 
-      <!-- Filter Dropdown -->
-      <div class="hud-filter-wrap" id="filterDropdownWrap">
-        <button
-          type="button"
-          class="hud-filter-btn"
-          id="filterDropdownBtn"
-          aria-expanded="false"
-          aria-haspopup="listbox"
-        >
-          <span class="filter-prefix">MODE:</span>
-          <span class="filter-current" id="filterCurrentLabel">ALL (13)</span>
-          <svg class="filter-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-            <path d="M2.5 4.5L6 8L9.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-          </svg>
-        </button>
-        <div class="hud-filter-menu" id="filterDropdownMenu" role="listbox" aria-label="Filter games by mode">
-          <button type="button" class="filter-option is-active" data-filter="all" role="option" aria-selected="true">
-            <span>ALL ARCHIVES</span>
-            <span class="filter-option-count" id="countAll">13</span>
-          </button>
-          <button type="button" class="filter-option" data-filter="versus" role="option" aria-selected="false">
-            <span>VERSUS // PVP</span>
-            <span class="filter-option-count" id="countVersus">09</span>
-          </button>
-          <button type="button" class="filter-option" data-filter="coop" role="option" aria-selected="false">
-            <span>CO-OP // SQUAD</span>
-            <span class="filter-option-count" id="countCoop">05</span>
-          </button>
-        </div>
-      </div>
+  <!-- LIGHTWEIGHT CONFETTI FX OVERLAY -->
+  <canvas class="confetti-canvas" id="confettiCanvas" aria-hidden="true"></canvas>
 
-      <div class="hud-telemetry" aria-hidden="true">
-        <span class="live-beacon">
-          <span class="beacon-dot"></span>
-          <span id="railStatusCount">13 ONLINE</span>
-        </span>
-        <span class="hud-sep">//</span>
-        <span id="railClock">UTC 00:00:00</span>
-      </div>
+  <!-- AGENTIC BUILD INTRO STAGE (4 Sprite Cursors + Figma-style Selection Marquee) -->
+  <div class="agent-stage" id="agentStage" aria-hidden="true">
+    <div class="agent-marquee" id="agentMarquee">
+      <span class="agent-marquee-dim" id="agentMarqueeDim">350×356</span>
     </div>
 
-    <div class="hud-topbar-right">
-      <button type="button" class="hud-index-toggle" id="mobileIndexToggle" aria-expanded="false">
-        INDEX
-      </button>
-      <span class="hud-kbd-hint" aria-hidden="true">↑↓ JUMP · ↵ LAUNCH</span>
-      <button
-        type="button"
-        class="hud-sfx-pill"
-        id="audioToggle"
-        aria-pressed="false"
-        title="Toggle subtle mechanical UI sounds"
-      >
-        <span class="sfx-bars" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </span>
-        <span id="audioToggleLabel">SFX</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- LEFT FIXED MONO INDEX LIST -->
-  <aside class="hud-index" id="hudIndex" aria-label="Game archive index">
-    <div class="hud-index-header">
-      <span>INDEX</span>
-      <span id="hudIndexCounter">00 / 13</span>
-    </div>
-    <nav class="hud-index-list" id="hudIndexList"></nav>
-  </aside>
-
-  <!-- BOTTOM-LEFT BACK TO TOP & PROGRESS -->
-  <div class="hud-bottom-left">
-    <button type="button" class="back-top-btn" id="backToTopBtn" title="Back to top">
-      <svg class="cube-icon" viewBox="0 0 18 18" width="16" height="16" fill="none" aria-hidden="true">
-        <path d="M9 1.5L15.5 5.25V12.75L9 16.5L2.5 12.75V5.25L9 1.5Z" stroke="currentColor" stroke-width="1.35" />
-        <path d="M9 9L15.5 5.25M9 9L2.5 5.25M9 9V16.5" stroke="currentColor" stroke-width="1.2" opacity="0.7" />
+    <div class="agent-cursor agent-cursor--grid" id="agentGrid">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#6366F1" stroke="#1B1917" stroke-width="2.2">
+        <path d="M4 3L20 11L12.5 13.5L10 21L4 3Z" />
       </svg>
-      <span>Back to top</span>
-    </button>
-  </div>
+      <span class="agent-tag">GRID.BOT</span>
+    </div>
 
-  <!-- BOTTOM-RIGHT ACTIVE SECTION BADGE -->
-  <div class="hud-bottom-right" aria-hidden="true">
-    <div class="hud-active-chip" id="hudActiveChip">
-      <span class="chip-code" id="hudActiveCode">SYS-00</span>
-      <span class="chip-title" id="hudActiveTitle">ARCHIVE INTRO</span>
+    <div class="agent-cursor agent-cursor--art" id="agentArt">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#EC4899" stroke="#1B1917" stroke-width="2.2">
+        <path d="M4 3L20 11L12.5 13.5L10 21L4 3Z" />
+      </svg>
+      <span class="agent-tag">ART.BOT</span>
+    </div>
+
+    <div class="agent-cursor agent-cursor--ring" id="agentRing">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#10B981" stroke="#1B1917" stroke-width="2.2">
+        <path d="M4 3L20 11L12.5 13.5L10 21L4 3Z" />
+      </svg>
+      <span class="agent-tag">RING.BOT</span>
+    </div>
+
+    <div class="agent-cursor agent-cursor--sfx" id="agentSfx">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#F59E0B" stroke="#1B1917" stroke-width="2.2">
+        <path d="M4 3L20 11L12.5 13.5L10 21L4 3Z" />
+      </svg>
+      <span class="agent-tag">SFX.BOT</span>
     </div>
   </div>
 
-  <!-- FIXED 3D PERSPECTIVE STAGE -->
-  <div class="stage-viewport" id="stageViewport">
-    <div class="stage-perspective" id="stagePerspective">
-      <div class="stage-tilt" id="stageTilt">
-        <div class="ribbon-track" id="ribbonTrack">
-          <!-- Dynamically populated: Intro Hero + 13 Game Sections -->
+  <!-- BUILD PIPELINE STATUS PILL (Visible only during Agentic Build) -->
+  <div class="build-hud" id="buildHud" role="status" aria-live="polite">
+    <span class="build-hud-dot"></span>
+    <span class="build-hud-text" id="buildHudText">ASSEMBLING TOYBOX...</span>
+    <button type="button" class="build-skip-btn" id="skipBuildBtn">SKIP ⏭</button>
+  </div>
+
+  <!-- MAIN PORTAL INTERFACE -->
+  <div class="portal-shell">
+    <!-- TOP NAVIGATION BAR -->
+    <header class="topbar" id="topbar">
+      <button type="button" class="brand-pill b-item" id="brandToggle" title="GLADSTONEOG // JOHANSANS999">
+        <span class="brand-badge" id="brandBadge">GO</span>
+        <span class="brand-name" id="brandName">GLADSTONEOG</span>
+        <span class="brand-status">
+          <span class="status-dot"></span>
+          <span id="liveCountLabel">13 LIVE</span>
+        </span>
+      </button>
+
+      <div class="filter-group b-item" id="filterGroup" role="tablist" aria-label="Filter games by multiplayer mode">
+        <button type="button" class="filter-tab is-active b-sub" data-filter="all" role="tab" aria-selected="true">
+          ALL <span class="filter-count" id="countAll">13</span>
+        </button>
+        <button type="button" class="filter-tab b-sub" data-filter="versus" role="tab" aria-selected="false">
+          VERSUS <span class="filter-count" id="countVersus">09</span>
+        </button>
+        <button type="button" class="filter-tab b-sub" data-filter="coop" role="tab" aria-selected="false">
+          CO-OP <span class="filter-count" id="countCoop">05</span>
+        </button>
+      </div>
+
+      <div class="topbar-actions" id="topbarActions">
+        <button type="button" class="toy-btn b-item" id="openCmdBtn" title="Quick search games (Cmd/Ctrl + K)">
+          <span>SEARCH</span>
+          <span class="kbd-pill">⌘K</span>
+        </button>
+        <button type="button" class="toy-btn b-item" id="openGridBtn" title="View all 13 games in a grid (G)">
+          <span>ALL GAMES</span>
+        </button>
+        <button type="button" class="toy-btn b-item" id="replayIntroBtn" title="Replay agentic build intro">
+          <span>✦ BUILD</span>
+        </button>
+        <button type="button" class="toy-btn b-item" id="audioToggleBtn" aria-pressed="false" title="Toggle playful arcade audio">
+          <span id="audioToggleLabel">SFX OFF</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- COMPACT WHIMSICAL HERO -->
+    <section class="hero-header" id="heroHeader">
+      <div class="hero-eyebrow b-item" id="heroEyebrow">ZERO-INSTALL BROWSER MULTIPLAYER · WEBRTC &amp; DURABLE OBJECTS</div>
+      <h1 class="hero-title" id="heroTitle">
+        <span class="hero-word accent-word b-item" id="heroAccentWord">
+          Webgames
+          <svg class="hero-underline" viewBox="0 0 180 14" fill="none" aria-hidden="true">
+            <path d="M4 10 Q48 2 92 8 T176 5" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="hero-word b-item">Archive</span>
+      </h1>
+    </section>
+
+    <!-- 3D COLLECTIBLE CARTRIDGE TURNTABLE -->
+    <main class="turntable-section" id="turntableSection" aria-label="3D Game Cartridge Carousel">
+      <button type="button" class="nav-arrow nav-arrow--prev b-item" id="prevBtn" aria-label="Previous game">←</button>
+      <div class="turntable-stage" id="turntableStage">
+        <div class="turntable-ring" id="turntableRing"></div>
+      </div>
+      <button type="button" class="nav-arrow nav-arrow--next b-item" id="nextBtn" aria-label="Next game">→</button>
+    </main>
+
+    <!-- BOTTOM INTERACTIVE DECK (BALANCED FULL-HEIGHT FOOTER) -->
+    <footer class="bottom-dock" id="bottomDock">
+      <div class="spotlight-bar b-item" id="spotlightBar">
+        <div class="keycaps-wrap" id="liveKeycaps">
+          <span class="keycaps-label">CONTROLS:</span>
         </div>
+      </div>
+
+      <div class="action-deck" id="actionDeck">
+        <button type="button" class="toy-btn toy-btn--lg toy-btn--sun b-item" id="spinRandomBtn">
+          <span>🎲 SPIN RANDOM</span>
+        </button>
+        <a
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="toy-btn toy-btn--lg toy-btn--primary toy-btn--play b-item"
+          id="launchActiveBtn"
+        >
+          <span id="launchActiveLabel">PLAY ↗</span>
+        </a>
+        <button type="button" class="toy-btn toy-btn--lg b-item" id="inspectActiveBtn">
+          <span>GAME SPECS ✦</span>
+        </button>
+        <button type="button" class="toy-btn toy-btn--lg b-item" id="copyActiveBtn">
+          <span>COPY INVITE LINK</span>
+        </button>
+      </div>
+
+      <nav class="scrubber-strip" id="scrubberStrip" aria-label="Quick cartridge jump"></nav>
+    </footer>
+  </div>
+
+  <!-- STICKER-BOOK SPEC DRAWER MODAL -->
+  <div class="modal-backdrop" id="specModal" role="dialog" aria-modal="true" aria-labelledby="specModalTitle">
+    <div class="modal-card">
+      <div class="modal-head" id="specModalHead">
+        <div>
+          <div id="specModalKicker" style="font-family:var(--font-mono);font-size:11px;font-weight:700;opacity:0.85;"></div>
+          <h2 id="specModalTitle">GAME TITLE</h2>
+        </div>
+        <button type="button" class="modal-close" id="closeSpecBtn" aria-label="Close details">✕</button>
+      </div>
+      <div class="modal-body" id="specModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ALL GAMES GRID MODAL -->
+  <div class="modal-backdrop" id="gridModal" role="dialog" aria-modal="true" aria-labelledby="gridModalTitle">
+    <div class="modal-card modal-card--wide">
+      <div class="modal-head">
+        <h2 id="gridModalTitle">All 13 Toybox Cartridges</h2>
+        <button type="button" class="modal-close" id="closeGridBtn" aria-label="Close all games grid">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="games-grid" id="allGamesGrid"></div>
       </div>
     </div>
   </div>
 
-  <!-- VIRTUAL SCROLL SPACER (Drives document scroll height) -->
-  <main class="scroll-spacer" id="scrollSpacer" aria-label="Scrollable game showcase"></main>
-
-  <!-- CUSTOM CONTEXT MENU -->
-  <div class="ctx-menu" id="ctxMenu" role="menu" hidden>
-    <div class="ctx-menu-head" id="ctxMenuHead"></div>
-    <button type="button" class="ctx-item" data-action="launch" role="menuitem">Launch game ↗</button>
-    <button type="button" class="ctx-item" data-action="copy" role="menuitem">Copy URL</button>
+  <!-- ⌘K QUICK LAUNCH PALETTE -->
+  <div class="modal-backdrop" id="cmdModal" role="dialog" aria-modal="true" aria-labelledby="cmdModalTitle">
+    <div class="modal-card modal-card--cmd">
+      <div class="modal-head">
+        <h2 id="cmdModalTitle">Quick Launch</h2>
+        <button type="button" class="modal-close" id="closeCmdBtn" aria-label="Close quick launch">✕</button>
+      </div>
+      <div class="modal-body">
+        <input
+          type="search"
+          class="cmd-input"
+          id="cmdInput"
+          placeholder="Type a game, genre, or engine (e.g. GTA, WebGPU, Co-op)..."
+          autocomplete="off"
+        />
+        <div class="cmd-list" id="cmdList"></div>
+      </div>
+    </div>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
+  <!-- TOAST -->
   <div class="portal-toast" id="portalToast" role="status" aria-live="polite"></div>
 
   <script src="./games.js"></script>
   <script src="./schematics.js"></script>
   <script src="./audio.js"></script>
-  <script src="./scene.js"></script>
-  <script src="./ribbon.js"></script>
+  <script src="./liquid.js"></script>
+  <script src="./carousel.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

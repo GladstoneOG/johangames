@@ -1,46 +1,23 @@
-# GLADSTONEOG // Multiplayer Web Games Portal
+# GLADSTONEOG // Toybox Turntable Web Games Portal
 
-A zero-build, Swiss Print × Futuristic-Industrial (Arknights: Endfield–inspired) static portal for original browser multiplayer games and WebAssembly ports by **GladstoneOG / Johansans999**.
+A zero-build, whimsical, Awwwards-inspired interactive portal for 13 browser-native multiplayer games & WebAssembly ports by **GladstoneOG / Johansans999**.
 
-## Live Games
+## Highlights
 
-1. **Capsa** — https://capsaweb.johansans999.workers.dev/
-2. **Slay the Spire** — https://stsweb.johansans999.workers.dev/
-3. **CTR 1999** — https://ctrweb.johansans999.workers.dev/
-4. **GTA III** — https://gta3web.johansans999.workers.dev/
-5. **Pokémon Emerald** — https://emeraldweb.johansans999.workers.dev/
-6. **Metal Slug 1–3** — https://metalslugweb.johansans999.workers.dev/
-7. **Brotato** — https://brotatoweb.johansans999.workers.dev/
-8. **Tetris** — https://tetrisweb.johansans999.workers.dev/
-9. **NFS Underground 2** — https://nfsu2web.johansans999.workers.dev/
-10. **Mario Party 3 (N64)** — https://marioparty3web.johansans999.workers.dev/
-11. **Monopoly** — https://monopolyweb.johansans999.workers.dev/
-12. **GTA: Vice City** — https://gtavcweb.johansans999.workers.dev/
-13. **Snakes & Ladders** — https://snakesweb.johansans999.workers.dev/
-
-## Files
-
-- `index.html` — Semantic layout shell, dynamic SVG favicon, and Swiss typography
-- `styles.css` — Light Swiss Print design system (`#F0F0EC` paper, `#111214` ink, `#FFE600` industrial safety yellow, glitch identity transitions, chamfered CTAs)
-- `games.js` — **Single source of truth** for all games, URLs, multiplayer specs, and controls
-- `schematics.js` — Inline CAD/blueprint SVG schematics for each game + automatic fallback blueprint for future titles
-- `audio.js` — Zero-dependency Web Audio API mechanical UI micro-sound synthesizer
-- `app.js` — Category filtering, sticky Spec Inspector, periodic `GLADSTONEOG ↔ JOHANSANS999` glitch transition, keyboard navigation (`↑↓←→` + `Enter`), copy-link & mobile drawer
-
-## Adding a New Game
-
-Open `games.js` and append a new object to `window.GAMES`. Metrics, filter counts, cards, Spec Inspector, and a procedural Swiss schematic generate automatically. Set `status: "coming-soon"` for upcoming games to enable the hazard-stripe / classified redacted styling.
+- **3D Collectible Cartridge Turntable (`carousel.js`)**: Pure trig + spring-inertia 3D carousel with drag/flick, mousewheel, touch-swipe, holographic foil sheen on the active cartridge, and zero per-frame DOM layout reads.
+- **WebGL2 Liquid Cursor Reveal (`liquid.js`)**: Custom fragment shader metaball cursor trail that melts the sunlit cream paper layer to reveal the active game's color world, with automatic Canvas 2D fallback and idle GPU sleep.
+- **Agentic Build Intro (`app.js`)**: Playful sprite cursors (`ART.BOT`, `NET.SYNC`, `SFX.POP`) assemble the stage on load (replayable anytime via `✦ BUILD`).
+- **Spin Random Roulette & Live Keycaps**: Click **🎲 SPIN RANDOM** for a ticking roulette spin + confetti burst, or press real keyboard keys (`WASD`, `SPACE`, etc.) to light up the active game's keycaps.
+- **Instant Discovery**: Switch between **ALL / VERSUS / CO-OP**, open **ALL GAMES (`G`)**, or jump anywhere via **Quick Launch (`⌘K`)**.
 
 ## Deploying (Zero Build Step)
 
 ### Cloudflare Pages
-- Connect `https://github.com/GladstoneOG/johangames` with **Build command:** *(empty)* and **Output directory:** `/` (root), or run:
-  ```bash
-  npx wrangler pages deploy . --project-name johangames
-  ```
+```bash
+npx wrangler pages deploy . --project-name johangames
+```
 
 ### Vercel
-- Import `https://github.com/GladstoneOG/johangames` (leave Build Command empty, Output Directory `.`), or run:
-  ```bash
-  npx vercel --prod
-  ```
+```bash
+npx vercel --prod
+```

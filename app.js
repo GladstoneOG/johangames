@@ -1,59 +1,101 @@
 /**
  * ============================================================================
- * GLADSTONEOG // 3D RIBBON ARCHIVE CONTROLLER
+ * GLADSTONEOG // TOYBOX TURNTABLE PORTAL CONTROLLER
  * ============================================================================
- * Renders the Intro Hero + 13 Game Sections onto the 3D tilted ribbon,
- * binds HUD controls (filter dropdown, left index, SFX toggle, UTC clock,
- * keyboard ↑↓/Enter navigation, copy-link, preloader, and custom cursor).
+ * - Choreographed 4-Agent From-Scratch Build Sequence (every element built
+ *   individually with selection marquees, live pixel dimensions, per-word
+ *   hero reveal, staggered cartridge orbit-in, musical scrubber wave & Skip)
+ * - Real-time Gooey SVG Metaball Liquid Cursor Reveal directly ON the active
+ *   cartridge artwork (melting the Toybox Cover to expose the Secret Core!)
  * ============================================================================
  */
 
 (function () {
-  const games = Array.isArray(window.GAMES) ? window.GAMES : [];
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const allGames = Array.isArray(window.GAMES) ? window.GAMES : [];
   const meta = window.PORTAL_META || {};
-  const audio = window.EndportAudio;
+  const audio = window.ToyboxAudio;
+  const liquid = window.ToyboxLiquid;
+  const carousel = window.ToyboxCarousel;
 
-  // DOM References
-  const preloader = document.getElementById("preloader");
-  const preloaderCount = document.getElementById("preloaderCount");
-  const preloaderBarFill = document.getElementById("preloaderBarFill");
+  // DOM Elements
+  const liquidCanvas = document.getElementById("liquidCanvas");
+  const confettiCanvas = document.getElementById("confettiCanvas");
 
-  const cursorDot = document.getElementById("cursorDot");
-  const railBrand = document.getElementById("railBrand");
-  const brandMark = document.getElementById("brandMark");
+  const agentGrid = document.getElementById("agentGrid");
+  const agentArt = document.getElementById("agentArt");
+  const agentRing = document.getElementById("agentRing");
+  const agentSfx = document.getElementById("agentSfx");
+  const agentMarquee = document.getElementById("agentMarquee");
+  const agentMarqueeDim = document.getElementById("agentMarqueeDim");
+  const buildHud = document.getElementById("buildHud");
+  const buildHudText = document.getElementById("buildHudText");
+  const skipBuildBtn = document.getElementById("skipBuildBtn");
 
-  const sceneBackdrop = document.getElementById("sceneBackdrop");
-  const ribbonTrack = document.getElementById("ribbonTrack");
-  const stageTilt = document.getElementById("stageTilt");
-  const scrollSpacer = document.getElementById("scrollSpacer");
-  const leaderPaths = document.getElementById("leaderPaths");
+  const brandToggle = document.getElementById("brandToggle");
+  const brandBadge = document.getElementById("brandBadge");
+  const brandName = document.getElementById("brandName");
+  const liveCountLabel = document.getElementById("liveCountLabel");
 
-  const hudIndex = document.getElementById("hudIndex");
-  const hudIndexList = document.getElementById("hudIndexList");
-  const hudIndexCounter = document.getElementById("hudIndexCounter");
-  const mobileIndexToggle = document.getElementById("mobileIndexToggle");
+  const countAll = document.getElementById("countAll");
+  const countVersus = document.getElementById("countVersus");
+  const countCoop = document.getElementById("countCoop");
 
-  const filterDropdownWrap = document.getElementById("filterDropdownWrap");
-  const filterDropdownBtn = document.getElementById("filterDropdownBtn");
-  const filterDropdownMenu = document.getElementById("filterDropdownMenu");
-  const filterCurrentLabel = document.getElementById("filterCurrentLabel");
-
-  const audioToggle = document.getElementById("audioToggle");
+  const openCmdBtn = document.getElementById("openCmdBtn");
+  const openGridBtn = document.getElementById("openGridBtn");
+  const replayIntroBtn = document.getElementById("replayIntroBtn");
+  const audioToggleBtn = document.getElementById("audioToggleBtn");
   const audioToggleLabel = document.getElementById("audioToggleLabel");
-  const backToTopBtn = document.getElementById("backToTopBtn");
-  const hudBrandLink = document.getElementById("hudBrandLink");
-  const railClock = document.getElementById("railClock");
-  const railStatusCount = document.getElementById("railStatusCount");
 
-  const hudActiveCode = document.getElementById("hudActiveCode");
-  const hudActiveTitle = document.getElementById("hudActiveTitle");
+  const turntableStage = document.getElementById("turntableStage");
+  const turntableRing = document.getElementById("turntableRing");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+
+  const liveKeycaps = document.getElementById("liveKeycaps");
+  const spinRandomBtn = document.getElementById("spinRandomBtn");
+  const copyActiveBtn = document.getElementById("copyActiveBtn");
+  const inspectActiveBtn = document.getElementById("inspectActiveBtn");
+  const launchActiveBtn = document.getElementById("launchActiveBtn");
+  const launchActiveLabel = document.getElementById("launchActiveLabel");
+  const scrubberStrip = document.getElementById("scrubberStrip");
+
+  const specModal = document.getElementById("specModal");
+  const specModalHead = document.getElementById("specModalHead");
+  const specModalKicker = document.getElementById("specModalKicker");
+  const specModalTitle = document.getElementById("specModalTitle");
+  const specModalBody = document.getElementById("specModalBody");
+  const closeSpecBtn = document.getElementById("closeSpecBtn");
+
+  const gridModal = document.getElementById("gridModal");
+  const allGamesGrid = document.getElementById("allGamesGrid");
+  const closeGridBtn = document.getElementById("closeGridBtn");
+
+  const cmdModal = document.getElementById("cmdModal");
+  const cmdInput = document.getElementById("cmdInput");
+  const cmdList = document.getElementById("cmdList");
+  const closeCmdBtn = document.getElementById("closeCmdBtn");
+
   const portalToast = document.getElementById("portalToast");
-  const ctxMenu = document.getElementById("ctxMenu");
-  const ctxMenuHead = document.getElementById("ctxMenuHead");
 
   let activeFilter = "all";
-  let hasMounted = false;
+  let filteredGames = [...allGames];
+  let activeGame = allGames[0] || null;
   let toastTimer = null;
+  let showingAltBrand = false;
+  let buildTimers = [];
+  let isBuilding = false;
+
+  // Cartridge Liquid Mask State (8 trailing gooey metaballs in 360x160 viewBox space)
+  const CART_BLOBS = 8;
+  const cartTrail = Array.from({ length: CART_BLOBS }, () => ({ x: 180, y: 80, r: 0, targetR: 0 }));
+  let cartTrailHead = 0;
+  let activeArtWrap = null;
+  let activeMaskCircles = [];
+  let activeRimCircle = null;
+  let activeSecretLayer = null;
+  let cartLiquidRaf = null;
+  let cartLiquidHovering = false;
 
   function escapeHtml(str) {
     return String(str ?? "")
@@ -79,616 +121,949 @@
     portalToast.textContent = msg;
     portalToast.classList.add("is-visible");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      portalToast.classList.remove("is-visible");
-    }, 2200);
+    toastTimer = setTimeout(() => portalToast.classList.remove("is-visible"), 2200);
+  }
+
+  function copyToClipboard(text, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => {
+          if (audio) audio.copy();
+          showToast(`COPIED ${label} LINK`);
+        },
+        () => fallbackCopy(text, label)
+      );
+    } else {
+      fallbackCopy(text, label);
+    }
+  }
+
+  function fallbackCopy(text, label) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      if (audio) audio.copy();
+      showToast(`COPIED ${label} LINK`);
+    } catch (_) {
+      showToast(text);
+    }
   }
 
   /* --------------------------------------------------------------------------
-     PRELOADER (0 -> 100%)
+     REAL-TIME GOOEY LIQUID CURSOR REVEAL DIRECTLY ON CARTRIDGE ARTWORK
      -------------------------------------------------------------------------- */
-  function runPreloader() {
-    if (!preloader) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      preloader.classList.add("is-done");
+  function attachCartridgeLiquid(cardEl) {
+    if (!cardEl) return;
+    const artWrap = cardEl.querySelector(".cart-art-wrap");
+    if (!artWrap) return;
+
+    activeArtWrap = artWrap;
+    activeSecretLayer = artWrap.querySelector(".cart-art-secret");
+    const maskGroup = artWrap.querySelector(".cart-liquid-mask-group");
+    activeRimCircle = artWrap.querySelector(".cart-liquid-rim");
+    activeMaskCircles = maskGroup ? Array.from(maskGroup.querySelectorAll("circle")) : [];
+
+    // Reset trail when switching active card
+    cartTrail.forEach((b) => {
+      b.r = 0;
+      b.targetR = 0;
+    });
+    cartLiquidHovering = false;
+    updateCartLiquidSvg();
+  }
+
+  function updateCartLiquidSvg() {
+    let maxR = 0;
+    for (let i = 0; i < activeMaskCircles.length && i < cartTrail.length; i++) {
+      const b = cartTrail[i];
+      const c = activeMaskCircles[i];
+      c.setAttribute("cx", b.x.toFixed(1));
+      c.setAttribute("cy", b.y.toFixed(1));
+      c.setAttribute("r", b.r.toFixed(1));
+      if (b.r > maxR) maxR = b.r;
+    }
+
+    if (activeRimCircle) {
+      const lead = cartTrail[(cartTrailHead + CART_BLOBS - 1) % CART_BLOBS];
+      if (lead && lead.r > 4) {
+        activeRimCircle.setAttribute("cx", lead.x.toFixed(1));
+        activeRimCircle.setAttribute("cy", lead.y.toFixed(1));
+        activeRimCircle.setAttribute("r", (lead.r * 0.92).toFixed(1));
+        activeRimCircle.style.opacity = Math.min(0.85, lead.r / 42).toFixed(2);
+      } else {
+        activeRimCircle.style.opacity = "0";
+      }
+    }
+
+    if (activeSecretLayer) {
+      activeSecretLayer.classList.toggle("is-liquid-active", maxR > 1.2);
+    }
+  }
+
+  function stepCartLiquid() {
+    cartLiquidRaf = null;
+    let alive = false;
+
+    for (let i = 0; i < cartTrail.length; i++) {
+      const b = cartTrail[i];
+      const decay = cartLiquidHovering ? 0.91 : 0.84;
+      if (b.targetR > 0.4) {
+        b.r += (b.targetR - b.r) * 0.32;
+        b.targetR *= decay;
+      } else {
+        b.targetR = 0;
+        b.r *= 0.82;
+      }
+      if (b.r > 0.6) alive = true;
+    }
+
+    updateCartLiquidSvg();
+
+    if (alive || cartLiquidHovering) {
+      cartLiquidRaf = requestAnimationFrame(stepCartLiquid);
+    }
+  }
+
+  function handleCartPointerMove(e) {
+    if (!activeArtWrap) return;
+    const rect = activeArtWrap.getBoundingClientRect();
+    const inside =
+      e.clientX >= rect.left &&
+      e.clientX <= rect.right &&
+      e.clientY >= rect.top &&
+      e.clientY <= rect.bottom;
+
+    if (!inside) {
+      cartLiquidHovering = false;
       return;
     }
 
-    let pct = 0;
-    const start = performance.now();
-    const duration = 520;
+    cartLiquidHovering = true;
+    const vx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 360;
+    const vy = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 160;
 
-    function step(now) {
-      const t = Math.min(1, (now - start) / duration);
-      pct = Math.round(t * 100);
-      if (preloaderCount) preloaderCount.textContent = `${String(pct).padStart(3, "0")}%`;
-      if (preloaderBarFill) preloaderBarFill.style.width = `${pct}%`;
+    const b = cartTrail[cartTrailHead];
+    cartTrailHead = (cartTrailHead + 1) % CART_BLOBS;
+    b.x = vx;
+    b.y = vy;
+    b.targetR = 46;
+    b.r = Math.max(b.r, 18);
 
-      if (t < 1) {
-        requestAnimationFrame(step);
-      } else {
-        setTimeout(() => preloader.classList.add("is-done"), 100);
-      }
+    if (!cartLiquidRaf) {
+      cartLiquidRaf = requestAnimationFrame(stepCartLiquid);
     }
-    requestAnimationFrame(step);
   }
 
   /* --------------------------------------------------------------------------
-     CUSTOM CURSOR DOT (Single lightweight dot)
+     CHOREOGRAPHED 4-AGENT FROM-SCRATCH BUILD ENGINE
      -------------------------------------------------------------------------- */
-  function initCursor() {
-    if (!cursorDot) return;
-    const fine = window.matchMedia("(pointer: fine)").matches;
+  function clearBuildTimers() {
+    buildTimers.forEach((t) => clearTimeout(t));
+    buildTimers = [];
+  }
+
+  function schedule(ms, fn) {
+    buildTimers.push(setTimeout(fn, ms));
+  }
+
+  function moveAgent(agentEl, x, y, show = true, tap = false) {
+    if (!agentEl) return;
+    agentEl.classList.toggle("is-live", show);
+    agentEl.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+    if (tap) {
+      agentEl.classList.add("is-tapping");
+      schedule(120, () => agentEl.classList.remove("is-tapping"));
+    }
+  }
+
+  function flashMarquee(el) {
+    if (!el || !agentMarquee || !agentMarqueeDim) return;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return;
+    agentMarquee.style.transform = `translate3d(${Math.round(r.left - 4)}px, ${Math.round(r.top - 4)}px, 0)`;
+    agentMarquee.style.width = `${Math.round(r.width + 8)}px`;
+    agentMarquee.style.height = `${Math.round(r.height + 8)}px`;
+    agentMarqueeDim.textContent = `${Math.round(r.width)}×${Math.round(r.height)}px`;
+    agentMarquee.classList.add("is-visible");
+  }
+
+  function stampElement(el, agentEl, soundType = "pop", showMarquee = true) {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (agentEl && r.width > 0) {
+      moveAgent(agentEl, r.left + r.width * 0.55, r.top + r.height * 0.5, true, true);
+    }
+    if (showMarquee) flashMarquee(el);
+    el.classList.add("is-built-el");
+    const animTarget = el.classList.contains("cartridge") ? el.querySelector(".cart-shell") : el;
+    if (animTarget) {
+      animTarget.classList.add("is-just-stamped");
+      schedule(440, () => animTarget.classList.remove("is-just-stamped"));
+    }
+    if (audio && soundType === "pop") audio.pop();
+    if (audio && soundType === "tick") audio.detent(Math.floor(Math.random() * 8));
+  }
+
+  function finishBuildImmediately() {
+    clearBuildTimers();
+    isBuilding = false;
+    document.body.classList.remove("is-building");
+    document
+      .querySelectorAll(".b-item, .b-sub, .cartridge, .keycap-pill, .scrubber-dot")
+      .forEach((el) => el.classList.add("is-built-el"));
+
+    if (agentMarquee) agentMarquee.classList.remove("is-visible");
+    if (buildHud) buildHud.classList.remove("is-visible");
+    [agentGrid, agentArt, agentRing, agentSfx].forEach((a) => a && a.classList.remove("is-live"));
+  }
+
+  function runAgenticBuild() {
+    clearBuildTimers();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!fine || reduced) return;
+    if (reduced) {
+      finishBuildImmediately();
+      return;
+    }
 
-    document.body.classList.add("has-custom-cursor");
+    isBuilding = true;
+    document.body.classList.add("is-building");
+    document
+      .querySelectorAll(".b-item, .b-sub, .cartridge, .keycap-pill, .scrubber-dot")
+      .forEach((el) => el.classList.remove("is-built-el", "is-just-stamped"));
 
-    window.addEventListener(
-      "mousemove",
-      (e) => {
-        cursorDot.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
-        const hit = e.target && e.target.closest("a, button, .glass-panel");
-        document.body.classList.toggle("cursor-hover", Boolean(hit));
-      },
-      { passive: true }
-    );
+    if (buildHud) buildHud.classList.add("is-visible");
+    if (buildHudText) buildHudText.textContent = "[1/6] GRID.BOT — MOUNTING HEADER & FILTERS";
+
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+
+    // Position 4 agents at outer corners
+    moveAgent(agentGrid, 24, -40, true);
+    moveAgent(agentArt, w * 0.5, -40, true);
+    moveAgent(agentRing, w - 60, h * 0.35, true);
+    moveAgent(agentSfx, w * 0.2, h + 40, true);
+
+    let t = 90;
+
+    // STEP 1: Brand + Filter Container + each Filter Tab
+    schedule(t, () => stampElement(brandToggle, agentGrid, "pop", true));
+    t += 170;
+    const filterGroup = document.getElementById("filterGroup");
+    schedule(t, () => stampElement(filterGroup, agentGrid, "pop", true));
+    t += 120;
+    document.querySelectorAll(".filter-tab").forEach((tab) => {
+      schedule(t, () => stampElement(tab, agentGrid, "tick", false));
+      t += 90;
+    });
+
+    // STEP 2: Topbar Action Buttons (Search, All Games, Build, SFX)
+    schedule(t, () => {
+      if (buildHudText) buildHudText.textContent = "[2/6] SFX.BOT — WIRING TOOLS & AUDIO";
+    });
+    [openCmdBtn, openGridBtn, replayIntroBtn, audioToggleBtn].forEach((btn) => {
+      schedule(t, () => stampElement(btn, agentSfx, "tick", true));
+      t += 105;
+    });
+
+    // STEP 3: Hero Eyebrow + Word-by-Word Kinetic Title + Squiggle + Hint
+    schedule(t, () => {
+      if (buildHudText) buildHudText.textContent = "[3/6] ART.BOT — TYPESETTING HERO STAGE";
+    });
+    const heroEyebrow = document.getElementById("heroEyebrow");
+    schedule(t, () => stampElement(heroEyebrow, agentArt, "tick", true));
+    t += 140;
+
+    document.querySelectorAll(".hero-word").forEach((word) => {
+      schedule(t, () => stampElement(word, agentArt, "pop", true));
+      t += 115;
+    });
+
+
+    // STEP 4: 3D Cartridge Turntable Orbit-In (Front card first, then fanning left/right!)
+    schedule(t, () => {
+      if (buildHudText) buildHudText.textContent = "[4/6] RING.BOT — LAUNCHING 3D CARTRIDGES";
+    });
+
+    const cards = Array.from(turntableRing ? turntableRing.querySelectorAll(".cartridge") : []);
+    // Build the 5 visible arc cards left-to-right around the active card, then silently unlock off-arc cards
+    const n = cards.length;
+    const activeInfo = carousel && carousel.getActive ? carousel.getActive() : null;
+    const curIdx = activeInfo ? activeInfo.index : 0;
+    const wrapIdx = (i) => ((i % n) + n) % n;
+    const arcIndices = [];
+    if (n >= 5) arcIndices.push(wrapIdx(curIdx - 2), wrapIdx(curIdx - 1), curIdx, wrapIdx(curIdx + 1), wrapIdx(curIdx + 2));
+    else if (n >= 3) arcIndices.push(wrapIdx(curIdx - 1), curIdx, wrapIdx(curIdx + 1));
+    else for (let k = 0; k < n; k++) arcIndices.push(k);
+
+    arcIndices.forEach((ci) => {
+      const card = cards[ci];
+      if (!card) return;
+      const isCenter = ci === curIdx;
+      schedule(t, () => {
+        stampElement(card, agentRing, isCenter ? "pop" : "tick", true);
+        if (isCenter && activeGame && liquid) {
+          liquid.setTheme(activeGame.theme.primary, activeGame.theme.secondary, true);
+        }
+      });
+      t += isCenter ? 190 : 135;
+    });
+
+    schedule(t, () => {
+      cards.forEach((c) => c.classList.add("is-built-el"));
+    });
+
+    schedule(t, () => stampElement(prevBtn, agentGrid, "tick", true));
+    t += 110;
+    schedule(t, () => stampElement(nextBtn, agentRing, "tick", true));
+    t += 140;
+
+    // STEP 5: Spotlight Bar + Each Interactive Keycap + Spin Random Burst
+    schedule(t, () => {
+      if (buildHudText) buildHudText.textContent = "[5/6] SFX.BOT — SNAP-FITTING KEYCAPS & ROULETTE";
+    });
+    const spotlightBar = document.getElementById("spotlightBar");
+    schedule(t, () => stampElement(spotlightBar, agentSfx, "pop", true));
+    t += 130;
+
+    const caps = Array.from(liveKeycaps ? liveKeycaps.querySelectorAll(".keycap-pill") : []);
+    caps.forEach((cap) => {
+      schedule(t, () => stampElement(cap, agentSfx, "tick", false));
+      t += 85;
+    });
+
+    schedule(t, () => {
+      stampElement(spinRandomBtn, agentArt, "pop", true);
+      if (liquid) {
+        const r = spinRandomBtn.getBoundingClientRect();
+        liquid.burstConfetti(r.left + r.width * 0.5, r.top, ["#FACC15", "#EC4899", "#38BDF8", "#10B981"]);
+      }
+    });
+    t += 120;
+    schedule(t, () => stampElement(launchActiveBtn, agentRing, "pop", true));
+    t += 110;
+    schedule(t, () => stampElement(inspectActiveBtn, agentGrid, "tick", false));
+    t += 90;
+    schedule(t, () => stampElement(copyActiveBtn, agentArt, "tick", false));
+    t += 150;
+
+    // STEP 6: Musical Scrubber Pill Wave
+    const dots = Array.from(scrubberStrip ? scrubberStrip.querySelectorAll(".scrubber-dot") : []);
+    schedule(t, () => {
+      if (buildHudText) buildHudText.textContent = `[6/6] ALL BOTS — CALIBRATING ${dots.length} CARTRIDGE PILLS`;
+    });
+    const agents = [agentGrid, agentArt, agentRing, agentSfx];
+    dots.forEach((dot, i) => {
+      schedule(t, () => {
+        stampElement(dot, agents[i % agents.length], i % 2 === 0 ? "tick" : null, false);
+      });
+      t += 48;
+    });
+
+    // Exit flourish
+    schedule(t + 120, () => {
+      if (agentMarquee) agentMarquee.classList.remove("is-visible");
+      moveAgent(agentGrid, -140, 60, false);
+      moveAgent(agentArt, w + 120, 120, false);
+      moveAgent(agentRing, w + 120, h * 0.65, false);
+      moveAgent(agentSfx, -140, h * 0.8, false);
+    });
+
+    schedule(t + 360, () => {
+      finishBuildImmediately();
+    });
   }
 
   /* --------------------------------------------------------------------------
-     GLITCH BRAND SWAP (GLADSTONEOG <-> JOHANSANS999 / GO <-> J9)
+     BRAND FLIP (GLADSTONEOG <-> JOHANSANS999)
      -------------------------------------------------------------------------- */
-  function initBrandGlitch() {
-    if (!railBrand || !brandMark) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
-
-    const primaryBrand = meta.brand || "GLADSTONEOG";
-    const altBrand = meta.altBrand || "JOHANSANS999";
-    const primaryIcon = meta.brandIcon || "GO";
-    const altIcon = meta.altBrandIcon || "J9";
-    let showingAlt = false;
-
-    setInterval(() => {
-      if (document.hidden) return;
-      railBrand.classList.add("is-glitching");
-      brandMark.classList.add("is-glitching");
-
-      setTimeout(() => {
-        showingAlt = !showingAlt;
-        const nextBrand = showingAlt ? altBrand : primaryBrand;
-        const nextIcon = showingAlt ? altIcon : primaryIcon;
-        railBrand.textContent = nextBrand;
-        railBrand.setAttribute("data-text", nextBrand);
-        brandMark.textContent = nextIcon;
-        brandMark.setAttribute("data-text", nextIcon);
-      }, 180);
-
-      setTimeout(() => {
-        railBrand.classList.remove("is-glitching");
-        brandMark.classList.remove("is-glitching");
-      }, 420);
-    }, 5500);
+  function flipBrand() {
+    if (!brandName || !brandBadge) return;
+    brandBadge.classList.add("is-flipping");
+    setTimeout(() => {
+      showingAltBrand = !showingAltBrand;
+      brandName.textContent = showingAltBrand ? meta.altBrand || "JOHANSANS999" : meta.brand || "GLADSTONEOG";
+      brandBadge.textContent = showingAltBrand ? meta.altBrandIcon || "J9" : meta.brandIcon || "GO";
+    }, 150);
+    setTimeout(() => brandBadge.classList.remove("is-flipping"), 340);
   }
 
   /* --------------------------------------------------------------------------
-     BUILD RIBBON SECTIONS + LEFT INDEX
+     BUILD CARTRIDGES + SCRUBBER + GRID
      -------------------------------------------------------------------------- */
-  function buildPortal() {
-    if (!ribbonTrack || !hudIndexList) return;
+  function buildCartridges() {
+    if (!turntableRing || !scrubberStrip) return;
+    filteredGames = allGames.filter((g) => matchesFilter(g, activeFilter));
 
-    const liveCount = games.filter((g) => g.status === "live").length;
-    const stagedCount = games.length - liveCount;
-    const versusCount = games.filter((g) => matchesFilter(g, "versus")).length;
-    const coopCount = games.filter((g) => matchesFilter(g, "coop")).length;
+    turntableRing.innerHTML = "";
+    scrubberStrip.innerHTML = "";
 
-    const countAllEl = document.getElementById("countAll");
-    const countVersusEl = document.getElementById("countVersus");
-    const countCoopEl = document.getElementById("countCoop");
-    if (countAllEl) countAllEl.textContent = pad2(games.length);
-    if (countVersusEl) countVersusEl.textContent = pad2(versusCount);
-    if (countCoopEl) countCoopEl.textContent = pad2(coopCount);
-    if (railStatusCount) railStatusCount.textContent = `${liveCount} ONLINE`;
+    const shortMap = {
+      slaythespire: "SPIRE",
+      gta3: "GTA III",
+      emerald: "EMERALD",
+      metalslug: "M. SLUG",
+      nfsu2: "NFS U2",
+      marioparty3: "MP3",
+      gtavc: "VICE CITY",
+      snakes: "SNAKES",
+    };
 
-    const firstColor = (games[0] && games[0].theme && games[0].theme.primary) || "#D92626";
-    const lastColor = (games[games.length - 1] && games[games.length - 1].theme && games[games.length - 1].theme.primary) || "#D97706";
+    const cardEls = filteredGames.map((game, idx) => {
+      const primary = (game.theme && game.theme.primary) || "#E11D48";
+      const ink = (game.theme && game.theme.ink) || "#FFFFFF";
+      const coverSvg = typeof window.getGameSchematic === "function" ? window.getGameSchematic(game, `cart-${idx}`) : "";
+      const secretSvg = typeof window.getGameSecretArt === "function" ? window.getGameSecretArt(game, `cart-${idx}`) : "";
+      const maskId = `cartMask-${game.id}-${idx}`;
 
-    // Intro Hero Section
-    let sectionsHtml = `
-      <section
-        class="ribbon-section ribbon-hero"
-        data-section-id="intro"
-        data-section-code="SYS-00"
-        data-section-title="WEB GAMES ARCHIVE"
-        style="--sec-color:#0F26D4;--sec-next-color:${escapeHtml(firstColor)};--reveal:1;"
-      >
-        <div class="hero-kicker">
-          <span>GLADSTONEOG // ${escapeHtml(meta.version || "SYS.2.8")}</span>
-          <span>·</span>
-          <span>INDEX 01–${pad2(games.length)}</span>
+      const maskCirclesMarkup = Array.from({ length: CART_BLOBS }, () => `<circle cx="180" cy="80" r="0" fill="white" />`).join("");
+
+      const card = document.createElement("article");
+      card.className = "cartridge" + (isBuilding ? "" : " is-built-el");
+      card.style.setProperty("--cart-primary", primary);
+      card.style.setProperty("--cart-ink", ink);
+      card.innerHTML = `
+        <div class="cart-shell">
+        <div class="cart-top">
+          <span>#${escapeHtml(game.serial)} · ${escapeHtml(game.code)}</span>
+          <span class="cart-grooves" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>${escapeHtml(game.modeLabel.split("//")[0].trim())}</span>
         </div>
-
-        <div class="hero-extruded-wrap">
-          <h1 class="extruded-title">WEB GAMES<br />ARCHIVE</h1>
+        <div class="cart-art-wrap">
+          <div class="cart-art-layer cart-art-base">${coverSvg}</div>
+          <div class="cart-art-layer cart-art-secret" style="mask:url(#${maskId});-webkit-mask:url(#${maskId});">
+            ${secretSvg}
+          </div>
+          <svg class="cart-liquid-overlay" viewBox="0 0 360 160" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <mask id="${maskId}">
+                <rect width="360" height="160" fill="black" />
+                <g class="cart-liquid-mask-group" filter="url(#liquidGoo)">
+                  ${maskCirclesMarkup}
+                </g>
+              </mask>
+            </defs>
+            <circle class="cart-liquid-rim" cx="180" cy="80" r="0" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-opacity="0.7" style="opacity:0;" />
+          </svg>
         </div>
-
-        <p class="hero-tagline">
-          ${escapeHtml(meta.tagline || "Original browser multiplayer games and classic WebAssembly ports — zero-install online play over WebRTC P2P & Cloudflare Durable Objects.")}
-        </p>
-
-        <div class="hero-metrics-plate">
-          <div class="hero-metric-cell">
-            <span class="hero-metric-val">${pad2(liveCount)}</span>
-            <span class="hero-metric-lbl">Deployed</span>
+        <div class="cart-body">
+          <div class="cart-title-row">
+            <h2 class="cart-title">${escapeHtml(game.title)}</h2>
+            <span class="cart-year">${escapeHtml(game.year)}</span>
           </div>
-          <div class="hero-metric-cell">
-            <span class="hero-metric-val">${pad2(stagedCount)}</span>
-            <span class="hero-metric-lbl">Staged</span>
-          </div>
-          <div class="hero-metric-cell">
-            <span class="hero-metric-val">P2P</span>
-            <span class="hero-metric-lbl">WebRTC + DO</span>
+          <p class="cart-sub">${escapeHtml(game.subtitle)}</p>
+          <div class="cart-footer">
+            <span class="cart-players">${escapeHtml(game.players)}</span>
+            <div class="cart-actions">
+              <button type="button" class="cart-info-btn" data-inspect-id="${escapeHtml(game.id)}">INFO</button>
+              <a
+                href="${escapeHtml(game.url)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cart-play-btn"
+                data-launch-id="${escapeHtml(game.id)}"
+              >
+                PLAY ↗
+              </a>
+            </div>
           </div>
         </div>
-      </section>
-    `;
+        </div>
+      `;
 
-    // Left Index starts with Intro
-    let indexHtml = `
-      <button type="button" class="index-item is-active" data-section-id="intro">
-        <span class="index-item-label">00 · Archive Intro</span>
-        <span class="index-item-dot"></span>
-      </button>
-    `;
+      turntableRing.appendChild(card);
 
-    // Render all 13 Game Sections
-    games.forEach((game, idx) => {
-      const nextGame = games[idx + 1];
-      const secColor = (game.theme && game.theme.primary) || "#1D4ED8";
-      const nextColor = (nextGame && nextGame.theme && nextGame.theme.primary) || "#07080A";
-      const isLive = game.status === "live";
-      const statusLabel = isLive ? "ONLINE" : "STAGED";
-      const statusClass = isLive ? "section-status-pill--live" : "section-status-pill--staged";
-      const schematicSvg =
-        typeof window.getGameSchematic === "function" ? window.getGameSchematic(game, "panel") : "";
+      // Mini-scrubber pill
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "scrubber-dot" + (isBuilding ? "" : " is-built-el");
+      dot.dataset.idx = String(idx);
+      dot.style.setProperty("--dot-color", primary);
+      dot.style.setProperty("--dot-ink", ink);
+      const shortLabel = shortMap[game.id] || game.title.split(" ")[0].replace(/:$/, "");
+      dot.innerHTML = `<span class="scrubber-swatch"></span><span>${escapeHtml(game.serial)} ${escapeHtml(shortLabel)}</span>`;
+      dot.addEventListener("click", () => {
+        if (audio) audio.pop();
+        if (carousel) carousel.goTo(idx);
+      });
+      scrubberStrip.appendChild(dot);
 
-      const highlightsHtml = (game.highlights || [])
-        .map((h) => `<li>${escapeHtml(h)}</li>`)
-        .join("");
+      return card;
+    });
 
-      const controlsHtml = (game.controls || [])
+    if (carousel) {
+      carousel.setItems(filteredGames, cardEls, 0);
+    }
+  }
+
+  function renderActiveSpotlight(game, idx, isRouletteLand = false) {
+    if (!game) return;
+    activeGame = game;
+
+    const primary = (game.theme && game.theme.primary) || "#E11D48";
+    const secondary = (game.theme && game.theme.secondary) || "#10B981";
+    document.documentElement.style.setProperty("--accent-primary", primary);
+    document.documentElement.style.setProperty("--accent-secondary", secondary);
+
+    if (liquid) {
+      liquid.setTheme(primary, secondary, isRouletteLand);
+    }
+
+    // Bind real-time liquid mask to the newly focused cartridge
+    if (turntableRing) {
+      const cards = turntableRing.querySelectorAll(".cartridge");
+      if (cards[idx]) attachCartridgeLiquid(cards[idx]);
+    }
+
+    // Update active scrubber pill
+    if (scrubberStrip) {
+      scrubberStrip.querySelectorAll(".scrubber-dot").forEach((dot, i) => {
+        dot.classList.toggle("is-active", i === idx);
+      });
+    }
+
+    // Render interactive keycaps
+    if (liveKeycaps) {
+      const builtCls = isBuilding ? "" : " is-built-el";
+      const capsHtml = (game.controls || [])
         .map(
-          (c) => `
-          <div class="control-keycap">
+          (c, i) => `
+          <button type="button" class="keycap-pill${builtCls}" data-key-match="${escapeHtml(c.keys.toUpperCase())}" data-cap-idx="${i}">
             <kbd>${escapeHtml(c.keys)}</kbd>
             <span>${escapeHtml(c.action)}</span>
-          </div>`
+          </button>`
         )
         .join("");
+      liveKeycaps.innerHTML = `<span class="keycaps-label">CONTROLS:</span>${capsHtml}`;
+    }
 
-      sectionsHtml += `
-        <section
-          class="ribbon-section ${isLive ? "" : "is-staged"}"
-          data-section-id="${escapeHtml(game.id)}"
-          data-section-code="${escapeHtml(game.code)}"
-          data-section-title="${escapeHtml(game.title)}"
-          data-category="${escapeHtml(Array.isArray(game.category) ? game.category.join(",") : game.category)}"
-          style="--sec-color:${escapeHtml(secColor)};--sec-next-color:${escapeHtml(nextColor)};--reveal:0.5;"
+    if (launchActiveBtn && launchActiveLabel) {
+      launchActiveBtn.href = game.url || "#";
+      launchActiveBtn.style.background = primary;
+      launchActiveBtn.style.color = (game.theme && game.theme.ink) || "#FFFFFF";
+      launchActiveBtn.setAttribute("aria-label", `Play ${game.title}`);
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     MODALS (SPEC DRAWER, ALL GAMES GRID, ⌘K QUICK LAUNCH)
+     -------------------------------------------------------------------------- */
+  function openSpecModal(game) {
+    if (!game || !specModal) return;
+    const primary = (game.theme && game.theme.primary) || "#E11D48";
+    const ink = (game.theme && game.theme.ink) || "#FFFFFF";
+    const svg = typeof window.getGameSchematic === "function" ? window.getGameSchematic(game, "spec") : "";
+
+    specModalHead.style.setProperty("--modal-accent", primary);
+    specModalHead.style.setProperty("--modal-ink", ink);
+    specModalKicker.textContent = `#${game.serial} · ${game.code} · ${game.modeLabel} · ${game.players}`;
+    specModalTitle.textContent = game.title;
+
+    const highlightsHtml = (game.highlights || []).map((h) => `<li>${escapeHtml(h)}</li>`).join("");
+    const controlsHtml = (game.controls || [])
+      .map(
+        (c) => `
+        <span class="keycap-pill is-built-el">
+          <kbd>${escapeHtml(c.keys)}</kbd>
+          <span>${escapeHtml(c.action)}</span>
+        </span>`
+      )
+      .join("");
+
+    specModalBody.innerHTML = `
+      <div class="spec-top-grid">
+        <div class="spec-art">${svg}</div>
+        <div>
+          <p class="spec-summary">${escapeHtml(game.summary)}</p>
+          <ul class="spec-highlights">${highlightsHtml}</ul>
+        </div>
+      </div>
+      <div class="spec-meta-row">
+        <div class="spec-meta-box">
+          <strong>Runtime Engine</strong>
+          ${escapeHtml(game.engine)}
+        </div>
+        <div class="spec-meta-box">
+          <strong>Multiplayer Network</strong>
+          ${escapeHtml(game.network)}
+        </div>
+      </div>
+      <div class="keycaps-wrap">
+        <span class="keycaps-label">CONTROLS:</span>
+        ${controlsHtml}
+      </div>
+      <div class="spec-footer">
+        <button type="button" class="toy-btn" id="modalCopyBtn">COPY INVITE URL</button>
+        <a
+          href="${escapeHtml(game.url)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="toy-btn toy-btn--primary"
+          style="background:${escapeHtml(primary)};color:${escapeHtml(ink)};"
+          id="modalLaunchLink"
         >
-          <div class="section-inner">
-            <!-- Extruded 3D Title Standing Off Plane -->
-            <div class="section-title-stage">
-              <div class="section-meta-kicker">
-                <span>${escapeHtml(game.serial)} // ${escapeHtml(game.modeLabel)}</span>
-                <span class="section-status-pill ${statusClass}">${statusLabel}</span>
-              </div>
-              <h2 class="section-title-3d">${escapeHtml(game.title)}</h2>
-              <p class="section-subtitle">${escapeHtml(game.subtitle)}</p>
-            </div>
-
-            <!-- Raised 2.5D Glass Panel with CAD Dimensions -->
-            <div class="cad-frame-wrap">
-              <span class="cad-dim-top" aria-hidden="true">x(t) // Δz = 42mm</span>
-              <span class="cad-dim-left" aria-hidden="true">0.6 m · ELEV</span>
-              <span class="cad-dim-bottom" aria-hidden="true">SPAN 0.9 m // WASM-NET</span>
-
-              <article class="glass-panel">
-                <div class="panel-header">
-                  <div class="panel-badges">
-                    <span class="panel-chip">${escapeHtml(game.serial)} · ${escapeHtml(game.code)}</span>
-                    <span class="panel-chip">${escapeHtml(game.players)}</span>
-                    <span class="panel-chip">${escapeHtml(game.year)}</span>
-                  </div>
-                  <div class="panel-actions">
-                    <button
-                      type="button"
-                      class="btn-copy-link"
-                      data-copy-url="${escapeHtml(game.url)}"
-                      data-game-title="${escapeHtml(game.title)}"
-                    >
-                      COPY URL
-                    </button>
-                    <a
-                      href="${isLive ? escapeHtml(game.url) : "#"}"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="btn-launch ${isLive ? "" : "is-disabled"}"
-                      data-launch-id="${escapeHtml(game.id)}"
-                      ${isLive ? "" : 'aria-disabled="true" tabindex="-1"'}
-                    >
-                      <span>${isLive ? "LAUNCH GAME" : "STAGED"}</span>
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                  </div>
-                </div>
-
-                <div class="panel-body">
-                  <div class="panel-visual-col">
-                    <div class="panel-schematic-box">
-                      ${schematicSvg}
-                    </div>
-                    <!-- 2.5D Constellation Node Graph -->
-                    <div class="constellation-cluster" aria-hidden="true">
-                      <svg class="constellation-lines" viewBox="0 0 300 112" preserveAspectRatio="none">
-                        <line x1="150" y1="56" x2="48" y2="18" />
-                        <line x1="150" y1="56" x2="252" y2="20" />
-                        <line x1="150" y1="56" x2="54" y2="94" />
-                        <line x1="150" y1="56" x2="250" y2="94" />
-                        <circle cx="48" cy="18" r="2.5" />
-                        <circle cx="252" cy="20" r="2.5" />
-                        <circle cx="54" cy="94" r="2.5" />
-                        <circle cx="250" cy="94" r="2.5" />
-                      </svg>
-                      <div class="constellation-hub">${escapeHtml(game.code)}</div>
-                      <div class="constellation-node constellation-node--tl">${escapeHtml(game.players)}</div>
-                      <div class="constellation-node constellation-node--tr">${escapeHtml(game.year)}</div>
-                      <div class="constellation-node constellation-node--bl">${escapeHtml(statusLabel)}</div>
-                      <div class="constellation-node constellation-node--br">${escapeHtml(game.serial)} / ${pad2(games.length)}</div>
-                    </div>
-                  </div>
-                  <div class="panel-details">
-                    <p class="panel-summary">${escapeHtml(game.summary)}</p>
-                    <ul class="panel-highlights">${highlightsHtml}</ul>
-                    <div class="panel-controls">${controlsHtml}</div>
-                  </div>
-                </div>
-              </article>
-            </div>
-
-            <!-- 4-Column Fine-Print Spec Row -->
-            <div class="fineprint-grid">
-              <div class="fineprint-col">
-                <strong>01 // Runtime Engine</strong>
-                ${escapeHtml(game.engine)}
-              </div>
-              <div class="fineprint-col">
-                <strong>02 // Network Layer</strong>
-                ${escapeHtml(game.network)}
-              </div>
-              <div class="fineprint-col">
-                <strong>03 // Mode &amp; Scale</strong>
-                ${escapeHtml(game.modeLabel)} · ${escapeHtml(game.players)}
-              </div>
-              <div class="fineprint-col">
-                <strong>04 // Endpoint Node</strong>
-                ${escapeHtml(String(game.url || "").replace(/^https?:\/\//i, "").replace(/\/$/, ""))}
-              </div>
-            </div>
-          </div>
-        </section>
-      `;
-
-      indexHtml += `
-        <button type="button" class="index-item" data-section-id="${escapeHtml(game.id)}">
-          <span class="index-item-label">${escapeHtml(game.serial)} · ${escapeHtml(game.title)}</span>
-          <span class="index-item-dot"></span>
-        </button>
-      `;
-    });
-
-    sectionsHtml += `
-      <footer class="ribbon-endcap" style="--end-color:${escapeHtml(lastColor)};">
-        <div>GLADSTONEOG // JOHANSANS999 — END OF ARCHIVE (${pad2(games.length)} TITLES)</div>
-        <div>ZERO-INSTALL BROWSER MULTIPLAYER · WEBRTC P2P &amp; CLOUDFLARE DURABLE OBJECTS</div>
-      </footer>
+          LAUNCH ${escapeHtml(game.title)} ↗
+        </a>
+      </div>
     `;
 
-    ribbonTrack.innerHTML = sectionsHtml;
-    hudIndexList.innerHTML = indexHtml;
-  }
-
-  /* --------------------------------------------------------------------------
-     FILTERING
-     -------------------------------------------------------------------------- */
-  function applyFilter(filter) {
-    activeFilter = filter;
-    const labelMap = {
-      all: `ALL (${games.length})`,
-      versus: `VERSUS (${games.filter((g) => matchesFilter(g, "versus")).length})`,
-      coop: `CO-OP (${games.filter((g) => matchesFilter(g, "coop")).length})`,
-    };
-    if (filterCurrentLabel) {
-      filterCurrentLabel.textContent = labelMap[filter] || labelMap.all;
+    const modalCopyBtn = document.getElementById("modalCopyBtn");
+    if (modalCopyBtn) {
+      modalCopyBtn.addEventListener("click", () => copyToClipboard(game.url, game.title));
     }
-
-    if (filterDropdownMenu) {
-      filterDropdownMenu.querySelectorAll(".filter-option").forEach((btn) => {
-        const active = btn.dataset.filter === filter;
-        btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-selected", active ? "true" : "false");
+    const modalLaunchLink = document.getElementById("modalLaunchLink");
+    if (modalLaunchLink) {
+      modalLaunchLink.addEventListener("click", () => {
+        if (audio) audio.launch();
       });
     }
 
-    const visibleGameIds = new Set(["intro"]);
-    games.forEach((g) => {
-      if (matchesFilter(g, filter)) visibleGameIds.add(g.id);
-    });
-
-    ribbonTrack.querySelectorAll(".ribbon-section[data-section-id]").forEach((sec) => {
-      sec.classList.toggle("is-hidden", !visibleGameIds.has(sec.dataset.sectionId));
-    });
-
-    hudIndexList.querySelectorAll(".index-item[data-section-id]").forEach((item) => {
-      item.classList.toggle("is-hidden", !visibleGameIds.has(item.dataset.sectionId));
-    });
-
-    window.scrollTo({ top: 0, behavior: "auto" });
-    if (window.RibbonEngine) {
-      window.RibbonEngine.refreshSections({ resetToTop: true });
-    }
-    if (audio) audio.click();
+    specModal.classList.add("is-open");
+    if (audio) audio.pop();
   }
 
-  /* --------------------------------------------------------------------------
-     HUD & INTERACTION BINDINGS
-     -------------------------------------------------------------------------- */
+  function renderAllGamesGrid() {
+    if (!allGamesGrid) return;
+    allGamesGrid.innerHTML = allGames
+      .map((game) => {
+        const primary = (game.theme && game.theme.primary) || "#E11D48";
+        const ink = (game.theme && game.theme.ink) || "#FFFFFF";
+        const svg = typeof window.getGameSchematic === "function" ? window.getGameSchematic(game, `grid-${game.id}`) : "";
+        return `
+        <article class="grid-card" style="--g-color:${escapeHtml(primary)};">
+          <div class="grid-card-band"></div>
+          <div class="grid-card-art">${svg}</div>
+          <div class="grid-card-body">
+            <div class="grid-card-meta">#${escapeHtml(game.serial)} · ${escapeHtml(game.players)} · ${escapeHtml(game.year)}</div>
+            <h3 class="grid-card-title">${escapeHtml(game.title)}</h3>
+            <div class="grid-card-actions">
+              <button type="button" class="cart-info-btn" data-grid-jump="${escapeHtml(game.id)}">SPIN TO</button>
+              <a
+                href="${escapeHtml(game.url)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cart-play-btn"
+                style="background:${escapeHtml(primary)};color:${escapeHtml(ink)};"
+              >
+                PLAY ↗
+              </a>
+            </div>
+          </div>
+        </article>`;
+      })
+      .join("");
+  }
+
+  function renderCmdList(query = "") {
+    if (!cmdList) return;
+    const q = query.trim().toLowerCase();
+    const matches = allGames.filter((g) => {
+      if (!q) return true;
+      return `${g.title} ${g.subtitle} ${g.modeLabel} ${g.engine} ${g.players} ${g.year}`.toLowerCase().includes(q);
+    });
+
+    if (!matches.length) {
+      cmdList.innerHTML = `<div style="padding:14px;text-align:center;color:var(--ink-soft);font-size:13px;">No cartridges match "${escapeHtml(query)}"</div>`;
+      return;
+    }
+
+    cmdList.innerHTML = matches
+      .map((g) => {
+        const primary = (g.theme && g.theme.primary) || "#E11D48";
+        return `
+        <button type="button" class="cmd-row" data-cmd-id="${escapeHtml(g.id)}">
+          <div class="cmd-row-left">
+            <span class="cmd-swatch" style="background:${escapeHtml(primary)};"></span>
+            <div>
+              <div class="cmd-title">${escapeHtml(g.title)}</div>
+              <div class="cmd-sub">${escapeHtml(g.modeLabel)} · ${escapeHtml(g.players)}</div>
+            </div>
+          </div>
+          <span class="kbd-pill">JUMP ↵</span>
+        </button>`;
+      })
+      .join("");
+  }
+
+  function closeAllModals() {
+    [specModal, gridModal, cmdModal].forEach((m) => m && m.classList.remove("is-open"));
+  }
+
+  function jumpToGameById(id) {
+    closeAllModals();
+    let idx = filteredGames.findIndex((g) => g.id === id);
+    if (idx === -1) {
+      setFilter("all");
+      idx = filteredGames.findIndex((g) => g.id === id);
+    }
+    if (idx >= 0 && carousel) {
+      carousel.goTo(idx);
+    }
+  }
+
+  function setFilter(nextFilter) {
+    activeFilter = nextFilter;
+    document.querySelectorAll(".filter-tab").forEach((btn) => {
+      const isAct = btn.dataset.filter === nextFilter;
+      btn.classList.toggle("is-active", isAct);
+      btn.setAttribute("aria-selected", isAct ? "true" : "false");
+    });
+    buildCartridges();
+    if (audio) audio.pop();
+  }
+
   function syncAudioUI() {
-    if (!audio || !audioToggle) return;
+    if (!audio || !audioToggleBtn || !audioToggleLabel) return;
     const on = audio.isEnabled();
-    audioToggle.setAttribute("aria-pressed", on ? "true" : "false");
-    if (audioToggleLabel) audioToggleLabel.textContent = on ? "SFX ON" : "SFX";
+    audioToggleBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    audioToggleLabel.textContent = on ? "SFX ON" : "SFX OFF";
   }
 
-  function updateUtcClock() {
-    if (!railClock) return;
-    const now = new Date();
-    const hh = pad2(now.getUTCHours());
-    const mm = pad2(now.getUTCMinutes());
-    const ss = pad2(now.getUTCSeconds());
-    railClock.textContent = `UTC ${hh}:${mm}:${ss}`;
+  function matchKeyToCap(key, capSpec) {
+    const k = key.toUpperCase();
+    if (k === " " && capSpec.includes("SPACE")) return true;
+    if (k === "SHIFT" && capSpec.includes("SHIFT")) return true;
+    if (k === "ENTER" && capSpec.includes("ENTER")) return true;
+    if (k === "ESCAPE" && capSpec.includes("ESC")) return true;
+    if (k === "TAB" && capSpec.includes("TAB")) return true;
+    if (["W", "A", "S", "D"].includes(k) && capSpec.includes("WASD")) return true;
+    if (k.startsWith("ARROW") && (capSpec.includes("ARROW") || capSpec.includes("←") || capSpec.includes("↑"))) return true;
+    if (/^[1-9]$/.test(k) && capSpec.includes("1–9")) return true;
+    const tokens = capSpec.split(/[\s/,]+/);
+    return tokens.includes(k);
   }
 
+  /* --------------------------------------------------------------------------
+     EVENT BINDINGS
+     -------------------------------------------------------------------------- */
   function bindEvents() {
-    // Filter dropdown open/close
-    if (filterDropdownBtn && filterDropdownWrap) {
-      filterDropdownBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const open = filterDropdownWrap.classList.toggle("is-open");
-        filterDropdownBtn.setAttribute("aria-expanded", open ? "true" : "false");
-      });
+    window.addEventListener("pointermove", handleCartPointerMove, { passive: true });
 
-      document.addEventListener("click", (e) => {
-        if (!filterDropdownWrap.contains(e.target)) {
-          filterDropdownWrap.classList.remove("is-open");
-          filterDropdownBtn.setAttribute("aria-expanded", "false");
-        }
+    if (skipBuildBtn) {
+      skipBuildBtn.addEventListener("click", () => {
+        if (audio) audio.pop();
+        finishBuildImmediately();
       });
     }
 
-    if (filterDropdownMenu) {
-      filterDropdownMenu.addEventListener("click", (e) => {
-        const opt = e.target.closest(".filter-option");
-        if (!opt) return;
-        applyFilter(opt.dataset.filter || "all");
-        filterDropdownWrap.classList.remove("is-open");
-        filterDropdownBtn.setAttribute("aria-expanded", "false");
+    document.querySelectorAll(".filter-tab").forEach((btn) => {
+      btn.addEventListener("click", () => setFilter(btn.dataset.filter || "all"));
+    });
+
+    if (brandToggle) {
+      brandToggle.addEventListener("click", () => {
+        flipBrand();
+        if (audio) audio.pop();
       });
     }
 
-    // Left index click -> smooth scroll to section
-    if (hudIndexList) {
-      hudIndexList.addEventListener("click", (e) => {
-        const btn = e.target.closest(".index-item");
-        if (!btn) return;
-        if (audio) audio.click();
-        if (window.RibbonEngine) {
-          window.RibbonEngine.scrollToSection(btn.dataset.sectionId);
-        }
-        if (hudIndex && hudIndex.classList.contains("is-mobile-open")) {
-          hudIndex.classList.remove("is-mobile-open");
-          if (mobileIndexToggle) mobileIndexToggle.setAttribute("aria-expanded", "false");
-        }
-      });
-    }
+    setInterval(() => {
+      if (!document.hidden && !isBuilding) flipBrand();
+    }, 7000);
 
-    if (mobileIndexToggle && hudIndex) {
-      mobileIndexToggle.addEventListener("click", () => {
-        const open = hudIndex.classList.toggle("is-mobile-open");
-        mobileIndexToggle.setAttribute("aria-expanded", open ? "true" : "false");
-      });
-    }
+    if (prevBtn) prevBtn.addEventListener("click", () => carousel && carousel.step(-1));
+    if (nextBtn) nextBtn.addEventListener("click", () => carousel && carousel.step(1));
 
-    // Copy URL & Launch buttons
-    if (ribbonTrack) {
-      ribbonTrack.addEventListener("click", async (e) => {
-        const copyBtn = e.target.closest(".btn-copy-link");
-        if (copyBtn) {
-          const url = copyBtn.dataset.copyUrl;
-          const title = copyBtn.dataset.gameTitle || "Game";
-          try {
-            await navigator.clipboard.writeText(url);
-            if (audio) audio.copy();
-            showToast(`COPIED ${title} URL`);
-          } catch (_) {
-            showToast(url);
-          }
+    if (turntableRing) {
+      turntableRing.addEventListener("click", (e) => {
+        const infoBtn = e.target.closest("[data-inspect-id]");
+        if (infoBtn) {
+          const g = allGames.find((x) => x.id === infoBtn.dataset.inspectId);
+          if (g) openSpecModal(g);
           return;
         }
-
-        const launchLink = e.target.closest(".btn-launch");
-        if (launchLink) {
-          if (launchLink.classList.contains("is-disabled")) {
-            e.preventDefault();
-            if (audio) audio.locked();
-            showToast("UNIT STAGED // COMING SOON");
-          } else if (audio) {
-            audio.launch();
+        const playLink = e.target.closest("[data-launch-id]");
+        if (playLink) {
+          if (audio) audio.launch();
+          if (liquid) {
+            const rect = playLink.getBoundingClientRect();
+            liquid.burstConfetti(rect.left + rect.width * 0.5, rect.top);
           }
         }
       });
     }
 
-    // Audio Toggle
-    if (audioToggle && audio) {
-      audioToggle.addEventListener("click", () => {
+    if (liveKeycaps) {
+      liveKeycaps.addEventListener("click", (e) => {
+        const cap = e.target.closest(".keycap-pill");
+        if (!cap) return;
+        const idx = Number(cap.dataset.capIdx) || 0;
+        if (audio) audio.keycap(idx);
+        cap.classList.add("is-pressed");
+        setTimeout(() => cap.classList.remove("is-pressed"), 150);
+      });
+    }
+
+    if (spinRandomBtn) {
+      spinRandomBtn.addEventListener("click", () => {
+        if (!carousel) return;
+        if (audio) audio.pop();
+        carousel.spinRandom((landed) => {
+          if (audio) audio.fanfare();
+          if (liquid && landed) {
+            liquid.burstConfetti(window.innerWidth * 0.5, window.innerHeight * 0.44, [
+              landed.theme.primary,
+              landed.theme.secondary,
+              "#FACC15",
+              "#FFFFFF",
+            ]);
+            showToast(`🎲 LANDED ON ${landed.title}!`);
+          }
+        });
+      });
+    }
+
+    if (launchActiveBtn) {
+      launchActiveBtn.addEventListener("click", () => {
+        if (audio) audio.launch();
+        if (liquid && activeGame) {
+          const r = launchActiveBtn.getBoundingClientRect();
+          liquid.burstConfetti(r.left + r.width * 0.5, r.top, [activeGame.theme.primary, activeGame.theme.secondary, "#FACC15"]);
+        }
+      });
+    }
+
+    if (copyActiveBtn) {
+      copyActiveBtn.addEventListener("click", () => {
+        if (activeGame) copyToClipboard(activeGame.url, activeGame.title);
+      });
+    }
+    if (inspectActiveBtn) {
+      inspectActiveBtn.addEventListener("click", () => {
+        if (activeGame) openSpecModal(activeGame);
+      });
+    }
+
+    if (audioToggleBtn && audio) {
+      audioToggleBtn.addEventListener("click", () => {
         audio.toggle();
         syncAudioUI();
       });
     }
 
-    // Back to top
-    if (backToTopBtn) {
-      backToTopBtn.addEventListener("click", () => {
-        if (audio) audio.click();
-        if (window.RibbonEngine) window.RibbonEngine.scrollToTop();
+    if (replayIntroBtn) {
+      replayIntroBtn.addEventListener("click", () => {
+        if (audio) audio.pop();
+        runAgenticBuild();
       });
     }
 
-    if (hudBrandLink) {
-      hudBrandLink.addEventListener("click", (e) => {
-        e.preventDefault();
-        if (audio) audio.click();
-        if (window.RibbonEngine) window.RibbonEngine.scrollToTop();
+    if (openGridBtn && gridModal) {
+      openGridBtn.addEventListener("click", () => {
+        renderAllGamesGrid();
+        gridModal.classList.add("is-open");
+        if (audio) audio.pop();
+      });
+    }
+    if (allGamesGrid) {
+      allGamesGrid.addEventListener("click", (e) => {
+        const jumpBtn = e.target.closest("[data-grid-jump]");
+        if (jumpBtn) {
+          if (audio) audio.pop();
+          jumpToGameById(jumpBtn.dataset.gridJump);
+        }
       });
     }
 
-    // Keyboard navigation: ArrowUp / ArrowDown jumps sections, Enter launches active game
+    if (openCmdBtn && cmdModal) {
+      openCmdBtn.addEventListener("click", () => {
+        if (cmdInput) cmdInput.value = "";
+        renderCmdList("");
+        cmdModal.classList.add("is-open");
+        if (audio) audio.pop();
+        setTimeout(() => cmdInput && cmdInput.focus(), 60);
+      });
+    }
+    if (cmdInput) {
+      cmdInput.addEventListener("input", () => renderCmdList(cmdInput.value));
+      cmdInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && cmdList) {
+          const firstRow = cmdList.querySelector("[data-cmd-id]");
+          if (firstRow) {
+            e.preventDefault();
+            if (audio) audio.pop();
+            jumpToGameById(firstRow.dataset.cmdId);
+          }
+        }
+      });
+    }
+    if (cmdList) {
+      cmdList.addEventListener("click", (e) => {
+        const row = e.target.closest("[data-cmd-id]");
+        if (row) {
+          if (audio) audio.pop();
+          jumpToGameById(row.dataset.cmdId);
+        }
+      });
+    }
+
+    [closeSpecBtn, closeGridBtn, closeCmdBtn].forEach((btn) => {
+      if (btn) btn.addEventListener("click", closeAllModals);
+    });
+    [specModal, gridModal, cmdModal].forEach((backdrop) => {
+      if (backdrop) {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) closeAllModals();
+        });
+      }
+    });
+
     window.addEventListener("keydown", (e) => {
+      const isCmdK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k";
+      if (isCmdK) {
+        e.preventDefault();
+        if (cmdModal && cmdModal.classList.contains("is-open")) {
+          closeAllModals();
+        } else if (openCmdBtn) {
+          openCmdBtn.click();
+        }
+        return;
+      }
+
+      if (e.key === "Escape") {
+        if (isBuilding) {
+          finishBuildImmediately();
+        } else {
+          closeAllModals();
+        }
+        return;
+      }
+
       const tag = document.activeElement && document.activeElement.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
-      if (!window.RibbonEngine) return;
 
-      const ids = window.RibbonEngine.getVisibleIds();
-      if (!ids.length) return;
-      const curId = window.RibbonEngine.getCurrentId();
-      const curIdx = Math.max(0, ids.indexOf(curId));
+      const anyModalOpen = [specModal, gridModal, cmdModal].some((m) => m && m.classList.contains("is-open"));
+      if (anyModalOpen) return;
 
-      if (e.key === "ArrowDown" || e.key === "PageDown") {
+      if (e.key === "ArrowRight") {
         e.preventDefault();
-        const nextIdx = Math.min(ids.length - 1, curIdx + 1);
-        window.RibbonEngine.scrollToSection(ids[nextIdx]);
-      } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+        if (carousel) carousel.step(1);
+        return;
+      }
+      if (e.key === "ArrowLeft") {
         e.preventDefault();
-        const prevIdx = Math.max(0, curIdx - 1);
-        window.RibbonEngine.scrollToSection(ids[prevIdx]);
-      } else if (e.key === "Enter" && curId && curId !== "intro") {
-        const activeBtn = document.activeElement;
-        if (activeBtn && (activeBtn.tagName === "A" || activeBtn.tagName === "BUTTON")) return;
-        const game = games.find((g) => g.id === curId);
-        if (game && game.status === "live" && game.url) {
-          if (audio) audio.launch();
-          window.open(game.url, "_blank", "noopener,noreferrer");
-        }
+        if (carousel) carousel.step(-1);
+        return;
       }
-    });
-  }
-
-  /* --------------------------------------------------------------------------
-     CUSTOM CONTEXT MENU (Launch Game / Copy URL)
-     -------------------------------------------------------------------------- */
-  function initContextMenu() {
-    if (!ctxMenu || !ctxMenuHead) return;
-    const launchBtn = ctxMenu.querySelector('.ctx-item[data-action="launch"]');
-    let activeCtxGame = null;
-
-    function resolveContextGame(target) {
-      let id = null;
-      const indexBtn = target && target.closest ? target.closest(".index-item[data-section-id]") : null;
-      if (indexBtn && indexBtn.dataset.sectionId !== "intro") {
-        id = indexBtn.dataset.sectionId;
-      }
-      if (!id) {
-        const sec = target && target.closest ? target.closest(".ribbon-section[data-section-id]") : null;
-        if (sec && sec.dataset.sectionId !== "intro") {
-          id = sec.dataset.sectionId;
-        }
-      }
-      if (!id && window.RibbonEngine) {
-        const cur = window.RibbonEngine.getCurrentId();
-        if (cur && cur !== "intro") id = cur;
+      if (e.key.toLowerCase() === "g" && !e.metaKey && !e.ctrlKey) {
+        if (openGridBtn) openGridBtn.click();
+        return;
       }
 
-      let game = id ? games.find((g) => g.id === id) : null;
-      if (!game && window.RibbonEngine) {
-        const firstGameId = window.RibbonEngine.getVisibleIds().find((vid) => vid !== "intro");
-        if (firstGameId) game = games.find((g) => g.id === firstGameId) || null;
+      if (liveKeycaps) {
+        liveKeycaps.querySelectorAll(".keycap-pill").forEach((cap, idx) => {
+          if (matchKeyToCap(e.key, cap.dataset.keyMatch || "")) {
+            cap.classList.add("is-pressed");
+            if (audio) audio.keycap(idx);
+            setTimeout(() => cap.classList.remove("is-pressed"), 160);
+          }
+        });
       }
-      return game || games[0] || null;
-    }
-
-    function closeMenu() {
-      if (ctxMenu.hidden) return;
-      ctxMenu.classList.remove("is-open");
-      ctxMenu.hidden = true;
-      activeCtxGame = null;
-    }
-
-    document.addEventListener("contextmenu", (e) => {
-      e.preventDefault();
-      const game = resolveContextGame(e.target);
-      if (!game) return;
-
-      activeCtxGame = game;
-      ctxMenuHead.textContent = `${game.serial} · ${game.title}`;
-      if (launchBtn) {
-        launchBtn.disabled = game.status !== "live";
-      }
-
-      ctxMenu.hidden = false;
-      ctxMenu.classList.remove("is-open");
-
-      const w = ctxMenu.offsetWidth || 200;
-      const h = ctxMenu.offsetHeight || 110;
-      const x = Math.max(8, Math.min(window.innerWidth - w - 8, e.clientX));
-      const y = Math.max(8, Math.min(window.innerHeight - h - 8, e.clientY));
-      ctxMenu.style.left = `${x}px`;
-      ctxMenu.style.top = `${y}px`;
-
-      requestAnimationFrame(() => ctxMenu.classList.add("is-open"));
-      if (audio) audio.tick();
-    });
-
-    ctxMenu.addEventListener("click", async (e) => {
-      const btn = e.target.closest(".ctx-item");
-      if (!btn || btn.disabled || !activeCtxGame) return;
-
-      const game = activeCtxGame;
-      const action = btn.dataset.action;
-      closeMenu();
-
-      if (action === "launch" && game.status === "live" && game.url) {
-        if (audio) audio.launch();
-        window.open(game.url, "_blank", "noopener,noreferrer");
-      } else if (action === "copy" && game.url) {
-        try {
-          await navigator.clipboard.writeText(game.url);
-          if (audio) audio.copy();
-          showToast(`COPIED ${game.title} URL`);
-        } catch (_) {
-          showToast(game.url);
-        }
-      }
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!ctxMenu.hidden && !ctxMenu.contains(e.target)) closeMenu();
-    });
-    window.addEventListener("scroll", closeMenu, { passive: true });
-    window.addEventListener("blur", closeMenu);
-    window.addEventListener("resize", closeMenu, { passive: true });
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeMenu();
     });
   }
 
@@ -696,52 +1071,43 @@
      BOOTSTRAP
      -------------------------------------------------------------------------- */
   function init() {
-    runPreloader();
-    initCursor();
-    initBrandGlitch();
-    initContextMenu();
-    syncAudioUI();
-    updateUtcClock();
-    setInterval(updateUtcClock, 1000);
+    const liveCount = allGames.filter((g) => g.status === "live").length;
+    const versusCount = allGames.filter((g) => matchesFilter(g, "versus")).length;
+    const coopCount = allGames.filter((g) => matchesFilter(g, "coop")).length;
 
-    if (window.Scene && sceneBackdrop) {
-      window.Scene.init(sceneBackdrop);
+    if (liveCountLabel) liveCountLabel.textContent = `${liveCount} LIVE`;
+    if (countAll) countAll.textContent = pad2(allGames.length);
+    if (countVersus) countVersus.textContent = pad2(versusCount);
+    if (countCoop) countCoop.textContent = pad2(coopCount);
+
+    syncAudioUI();
+
+    if (liquid) {
+      liquid.init(liquidCanvas, confettiCanvas);
     }
 
-    buildPortal();
-    bindEvents();
-
-    if (window.RibbonEngine) {
-      window.RibbonEngine.init({
-        trackEl: ribbonTrack,
-        tiltEl: stageTilt,
-        spacerEl: scrollSpacer,
-        leaderPathsEl: leaderPaths,
-        onActiveChange(metric) {
-          if (!metric) return;
-
-          if (hudIndexList) {
-            hudIndexList.querySelectorAll(".index-item").forEach((item) => {
-              item.classList.toggle("is-active", item.dataset.sectionId === metric.id);
-            });
+    if (carousel) {
+      carousel.init({
+        stageEl: turntableStage,
+        ringEl: turntableRing,
+        onActiveChange(game, idx, isRouletteLand) {
+          renderActiveSpotlight(game, idx, isRouletteLand);
+          if (!isRouletteLand && !isBuilding && audio) {
+            audio.detent(idx);
           }
-
-          if (hudActiveCode) hudActiveCode.textContent = metric.code || "SYS";
-          if (hudActiveTitle) hudActiveTitle.textContent = metric.title || "ARCHIVE";
-
-          const ids = window.RibbonEngine.getVisibleIds();
-          const idx = Math.max(0, ids.indexOf(metric.id));
-          if (hudIndexCounter) {
-            hudIndexCounter.textContent = `${pad2(idx)} / ${pad2(Math.max(0, ids.length - 1))}`;
-          }
-
-          if (hasMounted && audio) {
-            audio.tick();
-          }
-          hasMounted = true;
+        },
+        onRouletteTick(speedNorm) {
+          if (audio) audio.rouletteTick(speedNorm);
+        },
+        onFrontClick(game) {
+          openSpecModal(game);
         },
       });
     }
+
+    buildCartridges();
+    bindEvents();
+    runAgenticBuild();
   }
 
   if (document.readyState === "loading") {
