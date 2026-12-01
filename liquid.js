@@ -129,17 +129,18 @@
   let tgtPrimary = [...curPrimary];
   let tgtSecondary = [...curSecondary];
 
-  // 12 cursor metaballs
+  // 12 cursor metaballs (blobs[0] = persistent stationary cursor anchor, blobs[1..11] = motion wake)
   const blobs = Array.from({ length: MAX_BLOBS }, () => ({
     x: 0.5,
     y: 0.5,
     r: 0.04,
     energy: 0,
   }));
-  let blobHead = 0;
+  let blobHead = 1;
   let lastPointerX = -1;
   let lastPointerY = -1;
   let lastMoveAt = 0;
+  let pointerInside = false;
 
   // Outward liquid pulse ripple
   const ripple = { x: 0.5, y: 0.5, r: 0, strength: 0 };
@@ -266,12 +267,28 @@
       colorDelta += Math.abs(tgtPrimary[i] - curPrimary[i]) + Math.abs(tgtSecondary[i] - curSecondary[i]);
     }
 
-    // Decay metaball trail energy
+    const tSec = (now - startTime) * 0.001;
+
+    // Persistent cursor anchor (blobs[0]) + decaying motion wake (blobs[1..MAX_BLOBS-1])
     let activeEnergy = 0;
     for (let i = 0; i < MAX_BLOBS; i++) {
       const b = blobs[i];
-      b.energy = Math.max(0, b.energy - dt * 1.35);
-      b.r = Math.max(0.02, b.r * (1 - dt * 0.35));
+      if (i === 0) {
+        if (pointerInside && lastPointerX >= 0) {
+          const follow = Math.min(1, dt * 22);
+          b.x += (lastPointerX - b.x) * follow;
+          b.y += (lastPointerY - b.y) * follow;
+          const targetR = 0.056 + Math.sin(tSec * 2.4) * 0.0045;
+          b.r += (targetR - b.r) * Math.min(1, dt * 10);
+          b.energy += (1.15 - b.energy) * Math.min(1, dt * 10);
+        } else {
+          b.energy = Math.max(0, b.energy - dt * 1.8);
+          b.r = Math.max(0.02, b.r * (1 - dt * 0.45));
+        }
+      } else {
+        b.energy = Math.max(0, b.energy - dt * 1.35);
+        b.r = Math.max(0.02, b.r * (1 - dt * 0.35));
+      }
       activeEnergy += b.energy;
 
       blobFlat[i * 4 + 0] = b.x;
@@ -285,8 +302,6 @@
       ripple.r += dt * 1.25;
       ripple.strength = Math.max(0, ripple.strength - dt * 1.55);
     }
-
-    const tSec = (now - startTime) * 0.001;
 
     if (isWebGL && gl) {
       gl.uniform2f(uniforms.uRes, canvas.width, canvas.height);
@@ -302,7 +317,7 @@
 
     // Auto-sleep if idle to save battery/GPU
     const recentlyMoved = now - lastMoveAt < 1800;
-    if (!isReducedMotion && (recentlyMoved || activeEnergy > 0.01 || colorDelta > 0.004 || ripple.strength > 0.005)) {
+    if (!isReducedMotion && (pointerInside || recentlyMoved || activeEnergy > 0.01 || colorDelta > 0.004 || ripple.strength > 0.005)) {
       rafId = requestAnimationFrame(frame);
     }
   }
@@ -326,17 +341,30 @@
     const dy = lastPointerY < 0 ? 0 : ny - lastPointerY;
     const speed = Math.min(1, Math.hypot(dx, dy) * 26);
 
+    if (!pointerInside || blobs[0].energy < 0.05) {
+      blobs[0].x = nx;
+      blobs[0].y = ny;
+      blobs[0].r = 0.048;
+      blobs[0].energy = Math.max(blobs[0].energy, 0.75);
+    }
+
+    pointerInside = true;
     lastPointerX = nx;
     lastPointerY = ny;
     lastMoveAt = performance.now();
 
     const b = blobs[blobHead];
-    blobHead = (blobHead + 1) % MAX_BLOBS;
+    blobHead = blobHead >= MAX_BLOBS - 1 ? 1 : blobHead + 1;
     b.x = nx;
     b.y = ny;
     b.r = 0.042 + speed * 0.048;
     b.energy = 0.85 + speed * 0.35;
 
+    wake();
+  }
+
+  function handlePointerLeave() {
+    pointerInside = false;
     wake();
   }
 
@@ -405,6 +433,11 @@
         resize();
         window.addEventListener("resize", resize, { passive: true });
         window.addEventListener("pointermove", handlePointerMove, { passive: true });
+        document.addEventListener("pointerleave", handlePointerLeave, { passive: true });
+        window.addEventListener("blur", handlePointerLeave, { passive: true });
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) wake();
+        });
       }
 
       if (confettiCanvas) {

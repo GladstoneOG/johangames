@@ -86,10 +86,12 @@
   let buildTimers = [];
   let isBuilding = false;
 
-  // Cartridge Liquid Mask State (8 trailing gooey metaballs in 360x160 viewBox space)
+  // Cartridge Liquid Mask State (cartTrail[0] = persistent cursor anchor, cartTrail[1..7] = motion wake)
   const CART_BLOBS = 8;
   const cartTrail = Array.from({ length: CART_BLOBS }, () => ({ x: 180, y: 80, r: 0, targetR: 0 }));
-  let cartTrailHead = 0;
+  let cartTrailHead = 1;
+  let cartHoverX = 180;
+  let cartHoverY = 80;
   let activeArtWrap = null;
   let activeMaskCircles = [];
   let activeRimCircle = null;
@@ -190,7 +192,7 @@
     }
 
     if (activeRimCircle) {
-      const lead = cartTrail[(cartTrailHead + CART_BLOBS - 1) % CART_BLOBS];
+      const lead = cartTrail[0];
       if (lead && lead.r > 4) {
         activeRimCircle.setAttribute("cx", lead.x.toFixed(1));
         activeRimCircle.setAttribute("cy", lead.y.toFixed(1));
@@ -206,19 +208,33 @@
     }
   }
 
-  function stepCartLiquid() {
+  function stepCartLiquid(now) {
     cartLiquidRaf = null;
     let alive = false;
+    const t = now || performance.now();
 
     for (let i = 0; i < cartTrail.length; i++) {
       const b = cartTrail[i];
-      const decay = cartLiquidHovering ? 0.91 : 0.84;
-      if (b.targetR > 0.4) {
-        b.r += (b.targetR - b.r) * 0.32;
-        b.targetR *= decay;
+      if (i === 0) {
+        if (cartLiquidHovering) {
+          b.x += (cartHoverX - b.x) * 0.38;
+          b.y += (cartHoverY - b.y) * 0.38;
+          const breathR = 46 + Math.sin(t * 0.0038) * 2.4;
+          b.targetR = breathR;
+          b.r += (breathR - b.r) * 0.28;
+        } else {
+          b.targetR = 0;
+          b.r *= 0.82;
+        }
       } else {
-        b.targetR = 0;
-        b.r *= 0.82;
+        const decay = cartLiquidHovering ? 0.9 : 0.84;
+        if (b.targetR > 0.4) {
+          b.r += (b.targetR - b.r) * 0.32;
+          b.targetR *= decay;
+        } else {
+          b.targetR = 0;
+          b.r *= 0.82;
+        }
       }
       if (b.r > 0.6) alive = true;
     }
@@ -244,16 +260,25 @@
       return;
     }
 
-    cartLiquidHovering = true;
     const vx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 360;
     const vy = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 160;
 
+    if (!cartLiquidHovering || cartTrail[0].r < 2) {
+      cartTrail[0].x = vx;
+      cartTrail[0].y = vy;
+      cartTrail[0].r = Math.max(cartTrail[0].r, 18);
+    }
+
+    cartLiquidHovering = true;
+    cartHoverX = vx;
+    cartHoverY = vy;
+
     const b = cartTrail[cartTrailHead];
-    cartTrailHead = (cartTrailHead + 1) % CART_BLOBS;
+    cartTrailHead = cartTrailHead >= CART_BLOBS - 1 ? 1 : cartTrailHead + 1;
     b.x = vx;
     b.y = vy;
-    b.targetR = 46;
-    b.r = Math.max(b.r, 18);
+    b.targetR = 44;
+    b.r = Math.max(b.r, 16);
 
     if (!cartLiquidRaf) {
       cartLiquidRaf = requestAnimationFrame(stepCartLiquid);
@@ -843,6 +868,12 @@
      -------------------------------------------------------------------------- */
   function bindEvents() {
     window.addEventListener("pointermove", handleCartPointerMove, { passive: true });
+    document.addEventListener("pointerleave", () => {
+      cartLiquidHovering = false;
+    }, { passive: true });
+    window.addEventListener("blur", () => {
+      cartLiquidHovering = false;
+    }, { passive: true });
 
     if (skipBuildBtn) {
       skipBuildBtn.addEventListener("click", () => {
