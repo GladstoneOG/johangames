@@ -474,6 +474,7 @@ window.GAME_COVER_ART = {
         <stop offset="55%" stop-color="#059669"/>
         <stop offset="100%" stop-color="#10B981"/>
       </linearGradient>
+      <clipPath id="cv-we02-ball-${s}"><circle cx="0" cy="0" r="40"/></clipPath>
     </defs>
     <rect x="-4" y="-4" width="368" height="168" fill="url(#cv-we02-${s})"/>
     <!-- Striped stadium turf -->
@@ -495,18 +496,25 @@ window.GAME_COVER_ART = {
     <path d="M114 96 H162" stroke="#FACC15" stroke-width="3.5" stroke-linecap="round"/>
     <!-- Classic PS1 football centerpiece -->
     <g transform="translate(216, 78)">
-      <circle r="40" fill="#FFFDF9" stroke="#1B1917" stroke-width="3"/>
-      <polygon points="0,-16 15,-5 9,13 -9,13 -15,-5" fill="#1B1917"/>
-      <polygon points="0,-40 12,-32 -12,-32" fill="#1B1917"/>
-      <polygon points="36,-14 26,-4 31,12 40,4" fill="#1B1917"/>
-      <polygon points="-36,-14 -26,-4 -31,12 -40,4" fill="#1B1917"/>
-      <polygon points="18,35 9,22 25,20" fill="#1B1917"/>
-      <polygon points="-18,35 -9,22 -25,20" fill="#1B1917"/>
-      <line x1="0" y1="-16" x2="0" y2="-32" stroke="#1B1917" stroke-width="2.2"/>
-      <line x1="15" y1="-5" x2="26" y2="-4" stroke="#1B1917" stroke-width="2.2"/>
-      <line x1="-15" y1="-5" x2="-26" y2="-4" stroke="#1B1917" stroke-width="2.2"/>
-      <line x1="9" y1="13" x2="14" y2="23" stroke="#1B1917" stroke-width="2.2"/>
-      <line x1="-9" y1="13" x2="-14" y2="23" stroke="#1B1917" stroke-width="2.2"/>
+      <circle cx="0" cy="0" r="40" fill="#FFFDF9"/>
+      <g clip-path="url(#cv-we02-ball-${s})">
+        <polygon points="0,-16 15.22,-4.94 9.40,12.94 -9.40,12.94 -15.22,-4.94" fill="#1E293B"/>
+        <g stroke="#1B1917" stroke-width="2.4">
+          <line x1="0" y1="-15.2" x2="0" y2="-35.2"/>
+          <line x1="14.46" y1="-4.70" x2="33.48" y2="-10.88"/>
+          <line x1="8.93" y1="12.30" x2="20.69" y2="28.48"/>
+          <line x1="-8.93" y1="12.30" x2="-20.69" y2="28.48"/>
+          <line x1="-14.46" y1="-4.70" x2="-33.48" y2="-10.88"/>
+        </g>
+        <g fill="#1E293B">
+          <circle cx="0" cy="-42.4" r="12"/>
+          <circle cx="40.32" cy="-13.10" r="12"/>
+          <circle cx="24.92" cy="34.30" r="12"/>
+          <circle cx="-24.92" cy="34.30" r="12"/>
+          <circle cx="-40.32" cy="-13.10" r="12"/>
+        </g>
+      </g>
+      <circle cx="0" cy="0" r="40" fill="none" stroke="#1B1917" stroke-width="3.4"/>
     </g>
     <!-- Gold sticker tag -->
     <g transform="translate(18, 118) rotate(-4)">
