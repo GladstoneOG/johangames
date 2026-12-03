@@ -840,6 +840,24 @@ body.is-building .hero-word.is-built-el .hero-underline path {
   box-shadow: 0 1px 0 var(--border-ink);
 }
 
+.play-arrow-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: block;
+  transition: transform 0.18s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+.play-arrow-icon--lg {
+  width: 18px;
+  height: 18px;
+}
+
+.cart-play-btn:hover .play-arrow-icon,
+.toy-btn:hover .play-arrow-icon {
+  transform: translate(2px, -2px) rotate(4deg) scale(1.08);
+}
+
 /* Prevent clicking INFO / PLAY on non-focused flanking cards; clicks fall through to focus the card */
 .cartridge:not(.is-front) .cart-info-btn,
 .cartridge:not(.is-front) .cart-play-btn {
@@ -857,16 +875,30 @@ body.is-building .hero-word.is-built-el .hero-underline path {
   border: 2.5px solid var(--border-ink);
   background: var(--surface);
   color: var(--ink);
-  font-size: 18px;
-  font-weight: 800;
   cursor: pointer;
   display: grid;
   place-items: center;
+  padding: 0;
   box-shadow: var(--shadow-toy-sm);
+}
+
+.nav-chevron {
+  width: 22px;
+  height: 22px;
+  display: block;
+  transition: transform 0.2s cubic-bezier(0.22, 1.45, 0.36, 1);
+}
+
+.nav-chevron-echo {
+  opacity: 0.36;
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1.45, 0.36, 1);
 }
 
 .nav-arrow:hover { transform: scale(1.08); }
 .nav-arrow:active { transform: translateY(2px) scale(0.96); box-shadow: 0 1px 0 var(--border-ink); }
+.nav-arrow--prev:hover .nav-chevron { transform: translateX(-2px); }
+.nav-arrow--next:hover .nav-chevron { transform: translateX(2px); }
+.nav-arrow:hover .nav-chevron-echo { opacity: 0.8; }
 .nav-arrow--prev { left: 8px; }
 .nav-arrow--next { right: 8px; }
 
@@ -1248,7 +1280,8 @@ body.is-building .hero-word.is-built-el .hero-underline path {
   .turntable-stage { height: 348px; }
   .spotlight-bar { border-radius: 18px; padding: 8px 12px; justify-content: flex-start; }
   .keycaps-wrap { width: 100%; max-width: 100%; }
-  .nav-arrow { top: calc(50% - 18px); width: 36px; height: 36px; font-size: 15px; }
+  .nav-arrow { top: calc(50% - 18px); width: 36px; height: 36px; }
+  .nav-chevron { width: 18px; height: 18px; }
   .nav-arrow--prev { left: 2px; }
   .nav-arrow--next { right: 2px; }
   .spec-top-grid, .spec-meta-row { grid-template-columns: 1fr; }

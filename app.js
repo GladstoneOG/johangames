@@ -12,6 +12,7 @@
 
 (function () {
   const SVG_NS = "http://www.w3.org/2000/svg";
+  const PLAY_ARROW_SVG = `<svg class="play-arrow-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.5 17.8Q8.6 11.4 16.4 7.6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" /><path d="M9.6 5.8L17.8 6.4L17.2 14.6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
   const allGames = Array.isArray(window.GAMES) ? window.GAMES : [];
   const meta = window.PORTAL_META || {};
   const audio = window.ToyboxAudio;
@@ -781,7 +782,7 @@
                 class="cart-play-btn"
                 data-launch-id="${escapeHtml(game.id)}"
               >
-                PLAY ↗
+                <span>PLAY</span>${PLAY_ARROW_SVG}
               </a>
             </div>
           </div>
@@ -923,7 +924,7 @@
           style="background:${escapeHtml(primary)};color:${escapeHtml(ink)};"
           id="modalLaunchLink"
         >
-          LAUNCH ${escapeHtml(game.title)} ↗
+          <span>LAUNCH ${escapeHtml(game.title)}</span>${PLAY_ARROW_SVG}
         </a>
       </div>
     `;
@@ -966,7 +967,7 @@
                 class="cart-play-btn"
                 style="background:${escapeHtml(primary)};color:${escapeHtml(ink)};"
               >
-                PLAY ↗
+                <span>PLAY</span>${PLAY_ARROW_SVG}
               </a>
             </div>
           </div>

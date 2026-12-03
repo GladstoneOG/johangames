@@ -161,11 +161,21 @@
 
     <!-- 3D COLLECTIBLE CARTRIDGE TURNTABLE -->
     <main class="turntable-section" id="turntableSection" aria-label="3D Game Cartridge Carousel">
-      <button type="button" class="nav-arrow nav-arrow--prev b-item" id="prevBtn" aria-label="Previous game">←</button>
+      <button type="button" class="nav-arrow nav-arrow--prev b-item" id="prevBtn" aria-label="Previous game">
+        <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path class="nav-chevron-echo" d="M18.5 7.5L14 12l4.5 4.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path class="nav-chevron-main" d="M12.5 5.5L6 12l6.5 6.5" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
       <div class="turntable-stage" id="turntableStage">
         <div class="turntable-ring" id="turntableRing"></div>
       </div>
-      <button type="button" class="nav-arrow nav-arrow--next b-item" id="nextBtn" aria-label="Next game">→</button>
+      <button type="button" class="nav-arrow nav-arrow--next b-item" id="nextBtn" aria-label="Next game">
+        <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path class="nav-chevron-echo" d="M5.5 7.5L10 12l-4.5 4.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path class="nav-chevron-main" d="M11.5 5.5L18 12l-6.5 6.5" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
     </main>
 
     <!-- BOTTOM INTERACTIVE DECK (BALANCED FULL-HEIGHT FOOTER) -->
@@ -187,7 +197,11 @@
           class="toy-btn toy-btn--lg toy-btn--primary toy-btn--play b-item"
           id="launchActiveBtn"
         >
-          <span id="launchActiveLabel">PLAY ↗</span>
+          <span id="launchActiveLabel">PLAY</span>
+          <svg class="play-arrow-icon play-arrow-icon--lg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5.5 17.8Q8.6 11.4 16.4 7.6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" />
+            <path d="M9.6 5.8L17.8 6.4L17.2 14.6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
         </a>
         <button type="button" class="toy-btn toy-btn--lg b-item" id="inspectActiveBtn">
           <span>GAME SPECS ✦</span>
