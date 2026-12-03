@@ -2,7 +2,7 @@
  * ============================================================================
  * GLADSTONEOG // WHIMSICAL DUAL-LAYER CARTRIDGE ARTWORK
  * ============================================================================
- * Each of the 13 games has TWO bespoke vector worlds:
+ * Each of the 14 games has TWO bespoke vector worlds:
  *  1) getGameCoverArt(game, scope)  — Bright, playful Toybox Sticker-Art cover
  *  2) getGameSecretArt(game, scope) — Stylized Cloudflare Edge / Workers /
  *     Durable Objects / WebRTC architecture diagram revealed under liquid cursor
@@ -463,6 +463,55 @@ window.GAME_COVER_ART = {
       <circle cx="0" cy="-17" r="4" fill="#EF4444" stroke="none"/>
       <circle cx="-14" cy="-17" r="3" fill="#1B1917" stroke="none"/>
       <circle cx="14" cy="-17" r="3" fill="#1B1917" stroke="none"/>
+    </g>
+  </svg>`,
+
+  we2002: (g, s) => `
+  <svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" class="schematic-svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="cv-we02-${s}" x1="0" y1="0" x2="360" y2="160" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#065F46"/>
+        <stop offset="55%" stop-color="#059669"/>
+        <stop offset="100%" stop-color="#10B981"/>
+      </linearGradient>
+    </defs>
+    <rect x="-4" y="-4" width="368" height="168" fill="url(#cv-we02-${s})"/>
+    <!-- Striped stadium turf -->
+    <g opacity="0.24" fill="#34D399">
+      <rect x="0" y="0" width="60" height="160"/>
+      <rect x="120" y="0" width="60" height="160"/>
+      <rect x="240" y="0" width="60" height="160"/>
+    </g>
+    <!-- Pitch markings -->
+    <line x1="180" y1="-4" x2="180" y2="164" stroke="#ECFDF5" stroke-width="2.6" opacity="0.72"/>
+    <circle cx="180" cy="80" r="36" stroke="#ECFDF5" stroke-width="2.6" opacity="0.72"/>
+    <circle cx="180" cy="80" r="4.5" fill="#ECFDF5" opacity="0.85"/>
+    <rect x="14" y="34" width="46" height="92" rx="4" stroke="#ECFDF5" stroke-width="2.2" opacity="0.65"/>
+    <rect x="300" y="34" width="46" height="92" rx="4" stroke="#ECFDF5" stroke-width="2.2" opacity="0.65"/>
+    <!-- Stadium floodlight & gold speed trails -->
+    <path d="M52 24 L132 58 L78 88 Z" fill="#FEF08A" opacity="0.18"/>
+    <path d="M108 68 H164" stroke="#FACC15" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M122 82 H166" stroke="#FEF08A" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M114 96 H162" stroke="#FACC15" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- Classic PS1 football centerpiece -->
+    <g transform="translate(216, 78)">
+      <circle r="40" fill="#FFFDF9" stroke="#1B1917" stroke-width="3"/>
+      <polygon points="0,-16 15,-5 9,13 -9,13 -15,-5" fill="#1B1917"/>
+      <polygon points="0,-40 12,-32 -12,-32" fill="#1B1917"/>
+      <polygon points="36,-14 26,-4 31,12 40,4" fill="#1B1917"/>
+      <polygon points="-36,-14 -26,-4 -31,12 -40,4" fill="#1B1917"/>
+      <polygon points="18,35 9,22 25,20" fill="#1B1917"/>
+      <polygon points="-18,35 -9,22 -25,20" fill="#1B1917"/>
+      <line x1="0" y1="-16" x2="0" y2="-32" stroke="#1B1917" stroke-width="2.2"/>
+      <line x1="15" y1="-5" x2="26" y2="-4" stroke="#1B1917" stroke-width="2.2"/>
+      <line x1="-15" y1="-5" x2="-26" y2="-4" stroke="#1B1917" stroke-width="2.2"/>
+      <line x1="9" y1="13" x2="14" y2="23" stroke="#1B1917" stroke-width="2.2"/>
+      <line x1="-9" y1="13" x2="-14" y2="23" stroke="#1B1917" stroke-width="2.2"/>
+    </g>
+    <!-- Gold sticker tag -->
+    <g transform="translate(18, 118) rotate(-4)">
+      <rect width="114" height="24" rx="12" fill="#FACC15" stroke="#1B1917" stroke-width="2.2"/>
+      <text x="57" y="16" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800" fill="#1B1917">WE 2002 PS1!</text>
     </g>
   </svg>`,
 };

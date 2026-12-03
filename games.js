@@ -462,4 +462,38 @@ window.GAMES = [
       tint: "rgba(245, 158, 11, 0.11)",
     },
   },
+  {
+    id: "we2002",
+    serial: "14",
+    code: "WE-02",
+    title: "WINNING ELEVEN 2002",
+    subtitle: "World Soccer PS1 — English Patch & Online Lockstep",
+    url: "https://we2002web.johansans999.workers.dev/",
+    status: "live",
+    category: ["versus", "coop"],
+    year: "2002",
+    players: "1–3P ONLINE",
+    modeLabel: "VS & CO-OP // PS1 FOOTBALL",
+    engine: "PCSX ReARMed Libretro WASM · WebGL2",
+    network: "WebRTC P2P Lockstep + Hibernating CF DO Relay",
+    summary:
+      "Browser-native PlayStation 1 port of Winning Eleven 2002 (English translated) featuring zero-install IndexedDB chunked CHD loading, hot-join compressed savestate streaming, Memory Card persistence, and seamless 1v1 or co-op matches.",
+    highlights: [
+      "Dual WebRTC DataChannels + CGNAT-proof Hibernating SQLite DO relay",
+      "Office WASD & Classic WE Arrows presets + 1–4P plug-and-play gamepads",
+      "IndexedDB auto-saved Memory Card (.srm) with manual import/export",
+    ],
+    controls: [
+      { keys: "WASD", action: "Move / Dribble" },
+      { keys: "J / K", action: "Pass / Long Cross" },
+      { keys: "U / I", action: "Shoot / Through Ball" },
+      { keys: "F2", action: "Rooms & MemCard" },
+    ],
+    theme: {
+      primary: "#059669",
+      secondary: "#FACC15",
+      ink: "#FFFFFF",
+      tint: "rgba(5, 150, 105, 0.11)",
+    },
+  },
 ];

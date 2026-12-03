@@ -724,6 +724,7 @@
       marioparty3: "MP3",
       gtavc: "VICE CITY",
       snakes: "SNAKES",
+      we2002: "WE 2002",
     };
 
     const cardEls = filteredGames.map((game, idx) => {
